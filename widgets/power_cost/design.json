@@ -1,0 +1,56 @@
+{
+  "meta": {
+    "id": "power_cost",
+    "name": "Power cost",
+    "author": "solo-miner.fr",
+    "version": 1,
+    "tick_s": 30,
+    "hosts": []
+  },
+  "params": [
+    {
+      "key": "price",
+      "label": "Price per kWh",
+      "kind": "num",
+      "default": 0.25,
+      "min": 0,
+      "max": 5
+    },
+    {
+      "key": "currency",
+      "label": "Currency",
+      "kind": "str",
+      "default": "EUR",
+      "cap": 5
+    }
+  ],
+  "sources": [],
+  "assets": [],
+  "lights": [],
+  "form": {
+    "groups": [
+      {
+        "title": "Electricity",
+        "fields": [
+          {
+            "param": "price",
+            "control": "number",
+            "help": "What you pay for one kWh, taxes included (for example 0.25)."
+          },
+          {
+            "param": "currency",
+            "control": "text",
+            "help": "Shown after the amounts: EUR, USD, GBP, ..."
+          }
+        ]
+      }
+    ]
+  },
+  "elements": [],
+  "preview": {
+    "values": {
+      "price": 0.25,
+      "currency": "EUR"
+    }
+  }
+}

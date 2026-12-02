@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "meta": {
+    "id": "luck",
+    "name": "Luck",
+    "author": "solo-miner.fr",
+    "version": 1,
+    "tick_s": 30,
+    "hosts": []
+  },
+  "params": [],
+  "sources": [],
+  "assets": [],
+  "lights": [],
+  "elements": [],
+  "script": "// Luck: how this session's best share compares with what this hashrate usually gets in the same\n// time. After n hashes the best share is below difficulty d with probability exp(-n / (d x 2^32)),\n// so the median best is n / (2^32 x ln 2), and a session k times the median beats 2^(-1/k) of\n// all sessions. From Bitcube values only.\n\nvar ready: bool;\nvar subtitle: str[40];\nvar hero: str[8];\nvar caption: str[40];\nvar frac: num;            // the bar, 0 to 1: the share of sessions that do worse\nvar value1: str[24];\nvar value2: str[24];\n\nconst kTwo32 = 4294967296;\nconst kLn2 = 0.6931471805599453;\n\nfn known(x: num): bool { return x >= 0 || x < 0; }\n\nfn update() {\n  let hs = device.hashrate_hs;\n  let up = device.uptime_s;\n  let best = device.best_diff_session;\n  ready = known(hs) && hs > 0 && known(up) && up >= 60 && known(best) && best > 0;\n  if !ready {\n    subtitle = \"Waiting for shares\";\n    hero = \"--\";\n    caption = \"\";\n    frac = 0;\n    value1 = \"--\";\n    value2 = \"--\";\n    return;\n  }\n  let typical = hs * up / (kTwo32 * kLn2);\n  frac = math.pow(2, -typical / best);\n  subtitle = \"Mining for \" + fmt.dur(up, durstyle.compact);\n  // Rounded down, so the page never claims 100%.\n  hero = fmt.num(math.floor(frac * 100), 0, 0) + \"%\";\n  caption = \"of sessions this long do worse\";\n  value1 = fmt.si(best, 3);\n  value2 = fmt.si(typical, 3);\n}\n\non init { update(); }\non tick { update(); }\n\n// Row i of the card (its rows are counted from the top).\nfn row(i: num, label: str, value: str) {\n  let y = 208 + 26 * i;\n  draw.text(label, 56, y, font.Label13, theme.unit, 0.2, align.left);\n  draw.text(value, 264, y, font.Label13Semi, theme.ink, 0.2, align.right);\n}\n\non draw {\n  draw.text(\"Luck\", 160, 46, font.Label14Semi, theme.ink, 0.2, align.center);\n  draw.text(subtitle, 160, 66, font.Label12, theme.unit, 0.2, align.center);\n  draw.text(hero, 160, 126, font.Grotesk56, theme.ink, -1, align.center);\n  draw.text(caption, 160, 150, font.Label13, theme.unit, 0.2, align.center);\n\n  // The bar, with the median marked at its middle.\n  draw.pill(60, 162, 200, 8, theme.pill);\n  if ready { draw.pill(60, 162, math.max(8, 200 * frac), 8, frac >= 0.5 ? theme.up : theme.down); }\n  draw.line(160, 158, 160, 174, 1.5, theme.unit);\n\n  draw.fill_round_rect(40, 184, 240, 62, 18, theme.card);\n  row(0, \"Best share\", value1);\n  row(1, \"Typical by now\", value2);\n}\n"
+}

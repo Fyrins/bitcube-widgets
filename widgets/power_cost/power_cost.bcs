@@ -1,0 +1,79 @@
+// Power cost: what this Bitcube's electricity costs a day, a month and a year at the owner's
+// price per kWh, next to the chance of a block today that the money buys. From Bitcube values only.
+
+var ready: bool;
+var subtitle: str[48];
+var hero: str[16];
+var hero_after: str[16];
+var caption: str[48];
+var value1: str[32];
+var value2: str[32];
+var value3: str[32];
+
+const kTwo32 = 4294967296;
+const kDay = 86400;
+
+fn known(x: num): bool { return x >= 0 || x < 0; }
+
+// An amount of money: "0.07", "25.57", "1,204".
+fn money(v: num): str {
+  return v >= 100 ? fmt.num(v, 0, fmtflag.grouping) : fmt.num(v, 2, 0);
+}
+
+fn update() {
+  let watts = device.power_w;
+  ready = known(watts) && watts > 0;
+  hero_after = param.currency + " a day";
+  caption = "at " + fmt.num(param.price, 2, 0) + " " + param.currency + " per kWh";
+  if !ready {
+    subtitle = "Waiting for the miner";
+    hero = "--";
+    value1 = "--";
+    value2 = "--";
+    value3 = "--";
+    return;
+  }
+  let kwh_day = watts * 24 / 1000;
+  let day = kwh_day * param.price;
+  subtitle = fmt.num(watts, 1, 0) + " W, " + fmt.num(kwh_day, 2, 0) + " kWh a day";
+  hero = money(day);
+  value1 = money(day * 30.44) + " " + param.currency;
+  value2 = money(day * 365.25) + " " + param.currency;
+  // The chance of a block today: a block takes difficulty x 2^32 hashes on average.
+  let hs = device.hashrate_hs;
+  let difficulty = device.network_difficulty;
+  if known(hs) && hs > 0 && known(difficulty) && difficulty > 0 {
+    let odds = 1 / (1 - math.pow(2.718281828459045, -kDay * hs / (difficulty * kTwo32)));
+    value3 = "1 in " + (odds >= 1000000 ? fmt.si(odds, 3) : fmt.num(odds, 0, fmtflag.grouping));
+  } else {
+    value3 = "--";
+  }
+}
+
+on init { update(); }
+on tick { update(); }
+
+// Row i of the card (its rows are counted from the top).
+fn row(i: num, label: str, value: str) {
+  let y = 196 + 26 * i;
+  draw.text(label, 56, y, font.Label13, theme.unit, 0.2, align.left);
+  draw.text(value, 264, y, font.Label13Semi, theme.ink, 0.2, align.right);
+}
+
+on draw {
+  draw.text("Power cost", 160, 46, font.Label14Semi, theme.ink, 0.2, align.center);
+  draw.text(subtitle, 160, 66, font.Label12, theme.unit, 0.2, align.center);
+
+  // The hero number, with its unit in the label font after it.
+  let wh = draw.text_width(hero, font.Grotesk56, -1);
+  let wa = draw.text_width(hero_after, font.Label14Semi, 0.2) + 10;
+  let x = 160 - (wh + wa) / 2;
+  draw.text(hero, x, 126, font.Grotesk56, theme.ink, -1, align.left);
+  draw.text(hero_after, x + wh + 10, 126, font.Label14Semi, theme.unit, 0.2, align.left);
+  draw.text(caption, 160, 152, font.Label13, theme.unit, 0.2, align.center);
+
+  draw.fill_round_rect(40, 172, 240, 88, 18, theme.card);
+  row(0, "A month", value1);
+  row(1, "A year", value2);
+  row(2, "Block odds today", value3);
+}

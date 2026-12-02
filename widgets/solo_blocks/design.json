@@ -1,0 +1,194 @@
+{
+  "meta": {
+    "id": "solo_blocks",
+    "name": "Last solo block",
+    "author": "solo-miner.fr",
+    "version": 1,
+    "tick_s": 60,
+    "hosts": [
+      "mempool.space"
+    ]
+  },
+  "params": [],
+  "sources": [
+    {
+      "id": "ck",
+      "kind": "json",
+      "url": "https://mempool.space/api/v1/mining/pool/solock/blocks",
+      "refresh_s": 900,
+      "extracts": [
+        {
+          "path": "[0].height",
+          "into": "h_ck"
+        },
+        {
+          "path": "[0].timestamp",
+          "into": "t_ck"
+        },
+        {
+          "path": "[0].extras.reward",
+          "into": "r_ck"
+        }
+      ]
+    },
+    {
+      "id": "pp",
+      "kind": "json",
+      "url": "https://mempool.space/api/v1/mining/pool/publicpool/blocks",
+      "refresh_s": 900,
+      "extracts": [
+        {
+          "path": "[0].height",
+          "into": "h_pp"
+        },
+        {
+          "path": "[0].timestamp",
+          "into": "t_pp"
+        },
+        {
+          "path": "[0].extras.reward",
+          "into": "r_pp"
+        }
+      ]
+    },
+    {
+      "id": "br",
+      "kind": "json",
+      "url": "https://mempool.space/api/v1/mining/pool/braiinssolo/blocks",
+      "refresh_s": 900,
+      "extracts": [
+        {
+          "path": "[0].height",
+          "into": "h_br"
+        },
+        {
+          "path": "[0].timestamp",
+          "into": "t_br"
+        },
+        {
+          "path": "[0].extras.reward",
+          "into": "r_br"
+        }
+      ]
+    }
+  ],
+  "assets": [],
+  "lights": [
+    {
+      "id": "found",
+      "repeat": 6,
+      "keyframes": [
+        {
+          "rgb": [
+            [
+              255,
+              190,
+              0
+            ],
+            [
+              40,
+              28,
+              0
+            ],
+            [
+              40,
+              28,
+              0
+            ],
+            [
+              40,
+              28,
+              0
+            ]
+          ],
+          "hold_ms": 200,
+          "mode": "step"
+        },
+        {
+          "rgb": [
+            [
+              40,
+              28,
+              0
+            ],
+            [
+              255,
+              190,
+              0
+            ],
+            [
+              40,
+              28,
+              0
+            ],
+            [
+              40,
+              28,
+              0
+            ]
+          ],
+          "hold_ms": 200,
+          "mode": "step"
+        },
+        {
+          "rgb": [
+            [
+              40,
+              28,
+              0
+            ],
+            [
+              40,
+              28,
+              0
+            ],
+            [
+              255,
+              190,
+              0
+            ],
+            [
+              40,
+              28,
+              0
+            ]
+          ],
+          "hold_ms": 200,
+          "mode": "step"
+        },
+        {
+          "rgb": [
+            [
+              40,
+              28,
+              0
+            ],
+            [
+              40,
+              28,
+              0
+            ],
+            [
+              40,
+              28,
+              0
+            ],
+            [
+              255,
+              190,
+              0
+            ]
+          ],
+          "hold_ms": 200,
+          "mode": "step"
+        }
+      ]
+    }
+  ],
+  "elements": [],
+  "samples": {
+    "ck": "[{\"height\": 977057, \"timestamp\": 1795352063, \"extras\": {\"reward\": 312871270}}, {\"height\": 976642, \"timestamp\": 1795125897, \"extras\": {\"reward\": 313932037}}]",
+    "pp": "[{\"height\": 977488, \"timestamp\": 1795597023, \"extras\": {\"reward\": 317830651}}, {\"height\": 957382, \"timestamp\": 1783654234, \"extras\": {\"reward\": 313823506}}]",
+    "br": "[{\"height\": 977712, \"timestamp\": 1795728493, \"extras\": {\"reward\": 316204540}}, {\"height\": 970904, \"timestamp\": 1791712702, \"extras\": {\"reward\": 312898650}}]"
+  }
+}

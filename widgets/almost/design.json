@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "id": "almost",
+    "name": "Almost",
+    "author": "solo-miner.fr",
+    "version": 1,
+    "tick_s": 10,
+    "hosts": []
+  },
+  "params": [],
+  "sources": [],
+  "assets": [],
+  "lights": [
+    {
+      "id": "record",
+      "repeat": 5,
+      "keyframes": [
+        {
+          "rgb": [
+            [
+              255,
+              150,
+              0
+            ],
+            [
+              255,
+              150,
+              0
+            ],
+            [
+              255,
+              150,
+              0
+            ],
+            [
+              255,
+              150,
+              0
+            ]
+          ],
+          "hold_ms": 400,
+          "mode": "fade"
+        },
+        {
+          "rgb": [
+            [
+              40,
+              20,
+              0
+            ],
+            [
+              40,
+              20,
+              0
+            ],
+            [
+              40,
+              20,
+              0
+            ],
+            [
+              40,
+              20,
+              0
+            ]
+          ],
+          "hold_ms": 400,
+          "mode": "fade"
+        }
+      ]
+    }
+  ],
+  "elements": []
+}

@@ -1,0 +1,4 @@
+{
+  "meta": {"id": "luck", "name": "Luck", "author": "solo-miner.fr", "version": 1, "tick_s": 30, "hosts": []},
+  "params": [], "sources": [], "assets": [], "lights": [], "elements": []
+}

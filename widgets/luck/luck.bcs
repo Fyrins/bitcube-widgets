@@ -1,0 +1,67 @@
+// Luck: how this session's best share compares with what this hashrate usually gets in the same
+// time. After n hashes the best share is below difficulty d with probability exp(-n / (d x 2^32)),
+// so the median best is n / (2^32 x ln 2), and a session k times the median beats 2^(-1/k) of
+// all sessions. From Bitcube values only.
+
+var ready: bool;
+var subtitle: str[40];
+var hero: str[8];
+var caption: str[40];
+var frac: num;            // the bar, 0 to 1: the share of sessions that do worse
+var value1: str[24];
+var value2: str[24];
+
+const kTwo32 = 4294967296;
+const kLn2 = 0.6931471805599453;
+
+fn known(x: num): bool { return x >= 0 || x < 0; }
+
+fn update() {
+  let hs = device.hashrate_hs;
+  let up = device.uptime_s;
+  let best = device.best_diff_session;
+  ready = known(hs) && hs > 0 && known(up) && up >= 60 && known(best) && best > 0;
+  if !ready {
+    subtitle = "Waiting for shares";
+    hero = "--";
+    caption = "";
+    frac = 0;
+    value1 = "--";
+    value2 = "--";
+    return;
+  }
+  let typical = hs * up / (kTwo32 * kLn2);
+  frac = math.pow(2, -typical / best);
+  subtitle = "Mining for " + fmt.dur(up, durstyle.compact);
+  // Rounded down, so the page never claims 100%.
+  hero = fmt.num(math.floor(frac * 100), 0, 0) + "%";
+  caption = "of sessions this long do worse";
+  value1 = fmt.si(best, 3);
+  value2 = fmt.si(typical, 3);
+}
+
+on init { update(); }
+on tick { update(); }
+
+// Row i of the card (its rows are counted from the top).
+fn row(i: num, label: str, value: str) {
+  let y = 208 + 26 * i;
+  draw.text(label, 56, y, font.Label13, theme.unit, 0.2, align.left);
+  draw.text(value, 264, y, font.Label13Semi, theme.ink, 0.2, align.right);
+}
+
+on draw {
+  draw.text("Luck", 160, 46, font.Label14Semi, theme.ink, 0.2, align.center);
+  draw.text(subtitle, 160, 66, font.Label12, theme.unit, 0.2, align.center);
+  draw.text(hero, 160, 126, font.Grotesk56, theme.ink, -1, align.center);
+  draw.text(caption, 160, 150, font.Label13, theme.unit, 0.2, align.center);
+
+  // The bar, with the median marked at its middle.
+  draw.pill(60, 162, 200, 8, theme.pill);
+  if ready { draw.pill(60, 162, math.max(8, 200 * frac), 8, frac >= 0.5 ? theme.up : theme.down); }
+  draw.line(160, 158, 160, 174, 1.5, theme.unit);
+
+  draw.fill_round_rect(40, 184, 240, 62, 18, theme.card);
+  row(0, "Best share", value1);
+  row(1, "Typical by now", value2);
+}

@@ -1,0 +1,82 @@
+// Pomodoro: a focus timer, then a break. A tap starts, pauses and resumes; paused, a tap on
+// Reset starts over. The corner lights say when a focus or a break ends. The time left is
+// worked out from the clock, so a late tick does not make the timer drift.
+
+var state: num = 0;       // 0 waiting, 1 running, 2 paused
+var phase: num = 0;       // 0 focus, 1 break
+var end_at: num;          // the clock's seconds when the running phase ends
+var left: num;            // seconds left in the phase
+var total: num;           // seconds the phase lasts
+var clock: str[8];
+var frac: num;            // the ring, 1 to 0: the part of the phase still to run
+var done: num = 0;        // focus phases finished
+
+fn two(v: num): str { return (v < 10 ? "0" : "") + fmt.num(v, 0, 0); }
+
+fn show() {
+  let s = math.max(0, math.floor(left + 0.5));
+  clock = two(math.floor(s / 60)) + ":" + two(s % 60);
+  frac = total > 0 ? math.max(0, left / total) : 0;
+}
+
+fn begin(p: num) {
+  phase = p;
+  total = (p == 0 ? param.focus : param.rest) * 60;
+  left = total;
+}
+
+on init {
+  state = 0;
+  begin(0);
+  show();
+}
+
+on tick {
+  if state != 1 { return; }
+  left = end_at - time.now();
+  if left <= 0 {
+    if phase == 0 {
+      done += 1;
+      led.notify(lights.rest);
+      begin(1);
+      end_at = time.now() + total;
+    } else {
+      led.notify(lights.focus);
+      begin(0);
+      state = 0;
+    }
+  }
+  show();
+}
+
+on tap(x, y) {
+  if state == 2 && y >= 222 {
+    state = 0;
+    begin(0);
+  } else if state == 1 {
+    left = end_at - time.now();
+    state = 2;
+  } else {
+    end_at = time.now() + left;
+    state = 1;
+  }
+  show();
+}
+
+on draw {
+  let colour = phase == 0 ? theme.up : theme.warn;
+  draw.stroke_circle(160, 150, 120, 8, theme.pill);
+  if frac > 0 { draw.arc(160, 150, 120, 8, 0, 360 * frac, colour); }
+
+  draw.text(state == 2 ? "Paused" : (phase == 0 ? "Focus" : "Break"), 160, 90, font.Label14Semi,
+            state == 2 ? theme.unit : colour, 0.2, align.center);
+  draw.text(clock, 160, 170, font.Grotesk72, theme.ink, -2, align.center);
+  draw.text(state == 1 ? "Tap to pause" : (state == 2 ? "Tap to resume" : "Tap to start"),
+            160, 196, font.Label13, theme.unit, 0.2, align.center);
+  if state == 2 {
+    draw.pill(124, 224, 72, 24, theme.pill);
+    draw.text("Reset", 160, 241, font.Label12Semi, theme.ink, 0.2, align.center);
+  } else if done > 0 {
+    draw.text(fmt.num(done, 0, 0) + " done", 160, 240, font.Label12, theme.faint, 0.2, align.center);
+  }
+}

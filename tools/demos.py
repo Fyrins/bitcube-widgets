@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Fabrique widgets/<id>/demo.gif : la page de chaque widget à des instants ou états successifs.
+
+  tools/demos.py            # tous
+  tools/demos.py luck       # un seul
+
+Le simulateur garde les valeurs du mineur fixes pendant un rendu. Une image = un rendu, avec les
+valeurs du mineur, les réglages, les réponses des sources ou les gestes de cette étape. Seul
+« almost » a besoin d'une variante du script (son record dépend d'un changement de valeur).
+"""
+import copy, json, pathlib, subprocess, sys, tempfile, time
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TAP = {"type": "tap", "x": 160, "y": 150}
+
+def almost_session(d):
+    """Remplace les deux lectures du meilleur share par une session simulée (un share toutes les 40 s)."""
+    s = d["script"]
+    assert s.count("device.best_diff_lifetime") == 2 and s.count("device.best_diff_session") == 2
+    s = s.replace("device.best_diff_lifetime", "sim_life").replace("device.best_diff_session", "sim_sess")
+    s = s.replace("var record_ticks: num = 0;", "var record_ticks: num = 0;\nvar n: num = 0;\n"
+                  "var sim_sess: num = 500000000;\nvar sim_life: num = 91000000000;")
+    s = s.replace("on tick {\n", "on tick {\n  n += 1;\n  if n % 4 == 0 { sim_sess = sim_sess * 1.6; }\n"
+                  "  if sim_sess > sim_life { sim_life = sim_sess; }\n", 1)
+    d["script"] = s
+
+def settings(**values):
+    return lambda d: d["preview"]["values"].update(values)
+
+def new_solo_block(d):
+    """Solo CK vient de trouver un bloc, trois minutes plus tôt."""
+    blocks = json.loads(d["samples"]["ck"])
+    blocks.insert(0, {"height": 978650, "timestamp": int(time.time()) - 180, "extras": {"reward": 314120000}})
+    d["samples"]["ck"] = json.dumps(blocks)
+
+def no_answer(d):
+    d["samples"] = {}
+
+# (légende, transformation du design ou None, arguments de render)
+DEMOS = {
+    "almost": [(f"session simulée : {t} s", almost_session, {"seconds": t, "gestures": [TAP]})
+               for t in (5, 85, 165, 245, 325, 405, 445, 485, 525, 565)],
+    "power_cost": [
+        ("mode éco : 9 W", None, {"seconds": 35, "device": {"power_w": 9}}),
+        ("mode normal : 14,8 W", None, {"seconds": 35}),
+        ("mode turbo : 22 W", None, {"seconds": 35, "device": {"power_w": 22}}),
+        ("réglage : 0,40 EUR le kWh", settings(price=0.40), {"seconds": 35}),
+        ("réglage : 0,16 USD le kWh", settings(price=0.16, currency="USD"), {"seconds": 35}),
+        ("mineur à l'arrêt", None, {"seconds": 35, "device": {"power_w": 0}}),
+    ],
+    "luck": [
+        ("démarrage", None, {"seconds": 35, "device": {"uptime_s": 20, "best_diff_session": 0}}),
+        ("après 10 min", None, {"seconds": 35, "device": {"uptime_s": 600, "best_diff_session": 60000}}),
+        ("après 1 h", None, {"seconds": 35, "device": {"uptime_s": 3600, "best_diff_session": 1200000}}),
+        ("après 6 h, rien de mieux", None, {"seconds": 35, "device": {"uptime_s": 21600, "best_diff_session": 1200000}}),
+        ("après 12 h, un gros share", None, {"seconds": 35, "device": {"uptime_s": 43200, "best_diff_session": 95000000}}),
+        ("après 24 h", None, {"seconds": 35, "device": {"uptime_s": 86400, "best_diff_session": 420000000}}),
+    ],
+    "halving": [(f"bloc {h:,}".replace(",", " "), None, {"seconds": 65, "device": {"block_height": h}})
+                for h in (925480, 1000000, 1040000, 1049000, 1049999, 1050000)],
+    "pomodoro": [
+        ("prêt", None, {"seconds": 3}),
+        ("un tap : c'est parti", None, {"seconds": 11, "gestures": [TAP]}),
+        ("5 minutes plus tard", None, {"seconds": 301, "gestures": [TAP]}),
+        # le simulateur s'arrête à 500 ticks : avec un tick par seconde, pas d'image au-delà de 500 s
+        ("8 minutes plus tard", None, {"seconds": 481, "gestures": [TAP]}),
+        ("un tap : pause", None, {"seconds": 20, "gestures": [TAP, TAP]}),
+        ("démo réglée sur 1 min : en cours", settings(focus=1, rest=1), {"seconds": 31, "gestures": [TAP]}),
+        ("fin du focus : la pause démarre", settings(focus=1, rest=1), {"seconds": 71, "gestures": [TAP]}),
+        ("fin de la pause : prêt pour la suite", settings(focus=1, rest=1), {"seconds": 131, "gestures": [TAP]}),
+    ],
+    "solo_blocks": [
+        ("en attente de mempool.space", no_answer, {"seconds": 70, "device": {"block_height": 978600}}),
+        ("dernier bloc solo connu", None, {"seconds": 70, "device": {"block_height": 978600}}),
+        ("50 blocs plus tard", None, {"seconds": 70, "device": {"block_height": 978650}}),
+        ("Solo CK trouve un bloc", new_solo_block, {"seconds": 70, "device": {"block_height": 978651}}),
+    ],
+}
+
+for wid, steps in DEMOS.items():
+    if sys.argv[1:] and wid not in sys.argv[1:]:
+        continue
+    base = json.loads((ROOT / "widgets" / wid / f"{wid}.widget.json").read_text())
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = pathlib.Path(tmp)
+        for i, (caption, change, args) in enumerate(steps):
+            design = copy.deepcopy(base)
+            if change:
+                change(design)
+            (tmp / "d.json").write_text(json.dumps(design))
+            # une source sans réponse laisse la page « waiting » ; il arrive aussi que le simulateur
+            # rende cet état à tort, d'où les nouveaux essais
+            want = "Page state: waiting" if change is no_answer else "Page state: ready"
+            for attempt in range(4):
+                out = subprocess.run([sys.executable, str(ROOT / "tools/studio.py"), "render", str(tmp / "d.json"),
+                                      "--args", json.dumps({"dock": "dark", **args}), "--png", str(tmp / f"f_{i:02d}.png")],
+                                     capture_output=True, text=True, check=True).stdout
+                if want in out:
+                    break
+            else:
+                sys.exit(f"{wid} / {caption} : état inattendu\n{out}")
+        (tmp / "captions.txt").write_text("\n".join(c for c, _, _ in steps))
+        subprocess.run([sys.executable, str(ROOT / "tools/timelapse.py"), str(tmp),
+                        str(ROOT / "widgets" / wid / "demo.gif"), str(tmp / "captions.txt")], check=True)

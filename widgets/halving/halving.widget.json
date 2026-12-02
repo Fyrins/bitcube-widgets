@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "meta": {
+    "id": "halving",
+    "name": "Halving",
+    "author": "solo-miner.fr",
+    "version": 1,
+    "tick_s": 60,
+    "hosts": []
+  },
+  "params": [],
+  "sources": [],
+  "assets": [],
+  "lights": [],
+  "elements": [],
+  "script": "// Halving: the blocks left before Bitcoin's subsidy halves again, when that is at ten minutes a\n// block, what the subsidy becomes and how much of the 21 million is mined. From the block height\n// of the pool's job only, so it is right on a Bitcoin pool.\n\nvar ready: bool;\nvar subtitle: str[32];\nvar hero: str[16];\nvar frac: num;            // the bar, 0 to 1: how far this subsidy era has run\nvar value1: str[24];\nvar value2: str[24];\nvar value3: str[24];\n\nconst kEra = 210000;      // blocks between halvings\n\nfn known(x: num): bool { return x >= 0 || x < 0; }\n\nfn update() {\n  let h = device.block_height;\n  ready = known(h) && h > 0;\n  if !ready {\n    subtitle = \"Waiting for the pool\";\n    hero = \"--\";\n    frac = 0;\n    value1 = \"--\";\n    value2 = \"--\";\n    value3 = \"--\";\n    return;\n  }\n  let era = math.floor(h / kEra);\n  let left = (era + 1) * kEra - h;\n  let subsidy = 50 / math.pow(2, era);\n  subtitle = \"Block \" + fmt.num(h, 0, fmtflag.grouping);\n  hero = fmt.num(left, 0, fmtflag.grouping);\n  frac = 1 - left / kEra;\n  value1 = fmt.dur(left * 600, durstyle.compact);\n  // 50 / 2^n needs n - 1 decimals from the first halving on: 25, 12.5, 6.25, 3.125, 1.5625.\n  value2 = fmt.num(subsidy / 2, era, 0) + \" BTC\";\n  // Mined so far: the whole eras before this one, then blocks 0 to h of this one.\n  let mined = 0;\n  for i in 0..era { mined += kEra * 50 / math.pow(2, i); }\n  mined += (h - era * kEra + 1) * subsidy;\n  value3 = fmt.num(mined / 210000, 2, 0) + \"%\";\n}\n\non init { update(); }\non tick { update(); }\n\n// Row i of the card (its rows are counted from the top).\nfn row(i: num, label: str, value: str) {\n  let y = 206 + 26 * i;\n  draw.text(label, 56, y, font.Label13, theme.unit, 0.2, align.left);\n  draw.text(value, 264, y, font.Label13Semi, theme.ink, 0.2, align.right);\n}\n\non draw {\n  draw.text(\"Bitcoin halving\", 160, 46, font.Label14Semi, theme.ink, 0.2, align.center);\n  draw.text(subtitle, 160, 66, font.Label12, theme.unit, 0.2, align.center);\n  draw.text(hero, 160, 124, font.Grotesk56, theme.ink, -2, align.center);\n  draw.text(\"blocks to go\", 160, 146, font.Label13, theme.unit, 0.2, align.center);\n\n  draw.pill(60, 158, 200, 8, theme.pill);\n  if ready { draw.pill(60, 158, math.max(8, 200 * frac), 8, theme.ink); }\n\n  draw.fill_round_rect(40, 180, 240, 88, 18, theme.card);\n  row(0, \"In about\", value1);\n  row(1, \"Subsidy then\", value2);\n  row(2, \"Supply mined\", value3);\n}\n"
+}

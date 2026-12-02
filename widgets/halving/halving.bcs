@@ -1,0 +1,68 @@
+// Halving: the blocks left before Bitcoin's subsidy halves again, when that is at ten minutes a
+// block, what the subsidy becomes and how much of the 21 million is mined. From the block height
+// of the pool's job only, so it is right on a Bitcoin pool.
+
+var ready: bool;
+var subtitle: str[32];
+var hero: str[16];
+var frac: num;            // the bar, 0 to 1: how far this subsidy era has run
+var value1: str[24];
+var value2: str[24];
+var value3: str[24];
+
+const kEra = 210000;      // blocks between halvings
+
+fn known(x: num): bool { return x >= 0 || x < 0; }
+
+fn update() {
+  let h = device.block_height;
+  ready = known(h) && h > 0;
+  if !ready {
+    subtitle = "Waiting for the pool";
+    hero = "--";
+    frac = 0;
+    value1 = "--";
+    value2 = "--";
+    value3 = "--";
+    return;
+  }
+  let era = math.floor(h / kEra);
+  let left = (era + 1) * kEra - h;
+  let subsidy = 50 / math.pow(2, era);
+  subtitle = "Block " + fmt.num(h, 0, fmtflag.grouping);
+  hero = fmt.num(left, 0, fmtflag.grouping);
+  frac = 1 - left / kEra;
+  value1 = fmt.dur(left * 600, durstyle.compact);
+  // 50 / 2^n needs n - 1 decimals from the first halving on: 25, 12.5, 6.25, 3.125, 1.5625.
+  value2 = fmt.num(subsidy / 2, era, 0) + " BTC";
+  // Mined so far: the whole eras before this one, then blocks 0 to h of this one.
+  let mined = 0;
+  for i in 0..era { mined += kEra * 50 / math.pow(2, i); }
+  mined += (h - era * kEra + 1) * subsidy;
+  value3 = fmt.num(mined / 210000, 2, 0) + "%";
+}
+
+on init { update(); }
+on tick { update(); }
+
+// Row i of the card (its rows are counted from the top).
+fn row(i: num, label: str, value: str) {
+  let y = 206 + 26 * i;
+  draw.text(label, 56, y, font.Label13, theme.unit, 0.2, align.left);
+  draw.text(value, 264, y, font.Label13Semi, theme.ink, 0.2, align.right);
+}
+
+on draw {
+  draw.text("Bitcoin halving", 160, 46, font.Label14Semi, theme.ink, 0.2, align.center);
+  draw.text(subtitle, 160, 66, font.Label12, theme.unit, 0.2, align.center);
+  draw.text(hero, 160, 124, font.Grotesk56, theme.ink, -2, align.center);
+  draw.text("blocks to go", 160, 146, font.Label13, theme.unit, 0.2, align.center);
+
+  draw.pill(60, 158, 200, 8, theme.pill);
+  if ready { draw.pill(60, 158, math.max(8, 200 * frac), 8, theme.ink); }
+
+  draw.fill_round_rect(40, 180, 240, 88, 18, theme.card);
+  row(0, "In about", value1);
+  row(1, "Subsidy then", value2);
+  row(2, "Supply mined", value3);
+}

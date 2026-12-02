@@ -1,0 +1,196 @@
+{
+  "format": 1,
+  "meta": {
+    "id": "solo_blocks",
+    "name": "Last solo block",
+    "author": "solo-miner.fr",
+    "version": 1,
+    "tick_s": 60,
+    "hosts": [
+      "mempool.space"
+    ]
+  },
+  "params": [],
+  "sources": [
+    {
+      "id": "ck",
+      "kind": "json",
+      "url": "https://mempool.space/api/v1/mining/pool/solock/blocks",
+      "refresh_s": 900,
+      "extracts": [
+        {
+          "path": "[0].height",
+          "into": "h_ck"
+        },
+        {
+          "path": "[0].timestamp",
+          "into": "t_ck"
+        },
+        {
+          "path": "[0].extras.reward",
+          "into": "r_ck"
+        }
+      ]
+    },
+    {
+      "id": "pp",
+      "kind": "json",
+      "url": "https://mempool.space/api/v1/mining/pool/publicpool/blocks",
+      "refresh_s": 900,
+      "extracts": [
+        {
+          "path": "[0].height",
+          "into": "h_pp"
+        },
+        {
+          "path": "[0].timestamp",
+          "into": "t_pp"
+        },
+        {
+          "path": "[0].extras.reward",
+          "into": "r_pp"
+        }
+      ]
+    },
+    {
+      "id": "br",
+      "kind": "json",
+      "url": "https://mempool.space/api/v1/mining/pool/braiinssolo/blocks",
+      "refresh_s": 900,
+      "extracts": [
+        {
+          "path": "[0].height",
+          "into": "h_br"
+        },
+        {
+          "path": "[0].timestamp",
+          "into": "t_br"
+        },
+        {
+          "path": "[0].extras.reward",
+          "into": "r_br"
+        }
+      ]
+    }
+  ],
+  "assets": [],
+  "lights": [
+    {
+      "id": "found",
+      "repeat": 6,
+      "keyframes": [
+        {
+          "rgb": [
+            [
+              255,
+              190,
+              0
+            ],
+            [
+              40,
+              28,
+              0
+            ],
+            [
+              40,
+              28,
+              0
+            ],
+            [
+              40,
+              28,
+              0
+            ]
+          ],
+          "hold_ms": 200,
+          "mode": "step"
+        },
+        {
+          "rgb": [
+            [
+              40,
+              28,
+              0
+            ],
+            [
+              255,
+              190,
+              0
+            ],
+            [
+              40,
+              28,
+              0
+            ],
+            [
+              40,
+              28,
+              0
+            ]
+          ],
+          "hold_ms": 200,
+          "mode": "step"
+        },
+        {
+          "rgb": [
+            [
+              40,
+              28,
+              0
+            ],
+            [
+              40,
+              28,
+              0
+            ],
+            [
+              255,
+              190,
+              0
+            ],
+            [
+              40,
+              28,
+              0
+            ]
+          ],
+          "hold_ms": 200,
+          "mode": "step"
+        },
+        {
+          "rgb": [
+            [
+              40,
+              28,
+              0
+            ],
+            [
+              40,
+              28,
+              0
+            ],
+            [
+              40,
+              28,
+              0
+            ],
+            [
+              255,
+              190,
+              0
+            ]
+          ],
+          "hold_ms": 200,
+          "mode": "step"
+        }
+      ]
+    }
+  ],
+  "elements": [],
+  "samples": {
+    "ck": "[{\"height\": 977057, \"timestamp\": 1795352063, \"extras\": {\"reward\": 312871270}}, {\"height\": 976642, \"timestamp\": 1795125897, \"extras\": {\"reward\": 313932037}}]",
+    "pp": "[{\"height\": 977488, \"timestamp\": 1795597023, \"extras\": {\"reward\": 317830651}}, {\"height\": 957382, \"timestamp\": 1783654234, \"extras\": {\"reward\": 313823506}}]",
+    "br": "[{\"height\": 977712, \"timestamp\": 1795728493, \"extras\": {\"reward\": 316204540}}, {\"height\": 970904, \"timestamp\": 1791712702, \"extras\": {\"reward\": 312898650}}]"
+  },
+  "script": "// Last solo block: the latest Bitcoin block found on a solo pool (Solo CK, Public Pool, Braiins\n// Solo), from mempool.space. Each pool is one source; the page shows the highest block of the\n// three. A new one plays the lights.\n\nvar h_ck: num;  var t_ck: num;  var r_ck: num;     // filled by the sources: height, time, reward\nvar h_pp: num;  var t_pp: num;  var r_pp: num;\nvar h_br: num;  var t_br: num;  var r_br: num;\n\nvar ready: bool;\nvar height: num;          // the block shown\nvar found_at: num;        // its time, unix seconds\nvar last_height: num;     // the block shown before, to see a new one\nvar settled: bool;        // every pool has answered at least once\nvar hero: str[16];\nvar caption: str[40];\nvar value1: str[24];\nvar value2: str[24];\nvar value3: str[24];\n\nfn known(x: num): bool { return x >= 0 || x < 0; }\n\n// The caption and the row that move with time, without a new answer.\nfn age() {\n  if !ready { return; }\n  let ago = time.now() - found_at;\n  caption = ago >= 60 ? \"found \" + fmt.dur(ago, durstyle.compact) + \" ago\" : \"found just now\";\n  let tip = device.block_height;\n  value3 = known(tip) && tip >= height ? fmt.num(tip - height, 0, fmtflag.grouping) : \"--\";\n}\n\nfn update() {\n  height = nan;\n  let reward = nan;\n  if known(h_ck) { height = h_ck; found_at = t_ck; reward = r_ck; value1 = \"Solo CK\"; }\n  if known(h_pp) && !(height >= h_pp) { height = h_pp; found_at = t_pp; reward = r_pp; value1 = \"Public Pool\"; }\n  if known(h_br) && !(height >= h_br) { height = h_br; found_at = t_br; reward = r_br; value1 = \"Braiins Solo\"; }\n  ready = known(height);\n  if !ready {\n    hero = \"--\";\n    caption = \"waiting for mempool.space\";\n    value1 = \"--\";\n    value2 = \"--\";\n    value3 = \"--\";\n    return;\n  }\n  hero = fmt.num(height, 0, fmtflag.grouping);\n  value2 = known(reward) ? fmt.num(reward / 100000000, 4, 0) + \" BTC\" : \"--\";\n  age();\n}\n\non init { update(); }\n\non data(source) {\n  update();\n  // The three pools answer one after the other at start: only a block that comes after all of\n  // them have answered is news.\n  if settled && height > last_height { led.notify(lights.found); }\n  if ready { last_height = height; }\n  settled = known(h_ck) && known(h_pp) && known(h_br);\n}\n\non tick { age(); }\n\n// Row i of the card (its rows are counted from the top).\nfn row(i: num, label: str, value: str) {\n  let y = 196 + 26 * i;\n  draw.text(label, 56, y, font.Label13, theme.unit, 0.2, align.left);\n  draw.text(value, 264, y, font.Label13Semi, theme.ink, 0.2, align.right);\n}\n\non draw {\n  draw.text(\"Last solo block\", 160, 46, font.Label14Semi, theme.ink, 0.2, align.center);\n  draw.text(\"on three solo pools\", 160, 66, font.Label12, theme.unit, 0.2, align.center);\n  draw.text(hero, 160, 126, font.Grotesk56, theme.ink, -2, align.center);\n  draw.text(caption, 160, 152, font.Label13, theme.unit, 0.2, align.center);\n\n  draw.fill_round_rect(40, 172, 240, 88, 18, theme.card);\n  row(0, \"Pool\", value1);\n  row(1, \"Reward\", value2);\n  row(2, \"Blocks since\", value3);\n}\n"
+}

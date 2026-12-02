@@ -1,0 +1,81 @@
+// Last solo block: the latest Bitcoin block found on a solo pool (Solo CK, Public Pool, Braiins
+// Solo), from mempool.space. Each pool is one source; the page shows the highest block of the
+// three. A new one plays the lights.
+
+var h_ck: num;  var t_ck: num;  var r_ck: num;     // filled by the sources: height, time, reward
+var h_pp: num;  var t_pp: num;  var r_pp: num;
+var h_br: num;  var t_br: num;  var r_br: num;
+
+var ready: bool;
+var height: num;          // the block shown
+var found_at: num;        // its time, unix seconds
+var last_height: num;     // the block shown before, to see a new one
+var settled: bool;        // every pool has answered at least once
+var hero: str[16];
+var caption: str[40];
+var value1: str[24];
+var value2: str[24];
+var value3: str[24];
+
+fn known(x: num): bool { return x >= 0 || x < 0; }
+
+// The caption and the row that move with time, without a new answer.
+fn age() {
+  if !ready { return; }
+  let ago = time.now() - found_at;
+  caption = ago >= 60 ? "found " + fmt.dur(ago, durstyle.compact) + " ago" : "found just now";
+  let tip = device.block_height;
+  value3 = known(tip) && tip >= height ? fmt.num(tip - height, 0, fmtflag.grouping) : "--";
+}
+
+fn update() {
+  height = nan;
+  let reward = nan;
+  if known(h_ck) { height = h_ck; found_at = t_ck; reward = r_ck; value1 = "Solo CK"; }
+  if known(h_pp) && !(height >= h_pp) { height = h_pp; found_at = t_pp; reward = r_pp; value1 = "Public Pool"; }
+  if known(h_br) && !(height >= h_br) { height = h_br; found_at = t_br; reward = r_br; value1 = "Braiins Solo"; }
+  ready = known(height);
+  if !ready {
+    hero = "--";
+    caption = "waiting for mempool.space";
+    value1 = "--";
+    value2 = "--";
+    value3 = "--";
+    return;
+  }
+  hero = fmt.num(height, 0, fmtflag.grouping);
+  value2 = known(reward) ? fmt.num(reward / 100000000, 4, 0) + " BTC" : "--";
+  age();
+}
+
+on init { update(); }
+
+on data(source) {
+  update();
+  // The three pools answer one after the other at start: only a block that comes after all of
+  // them have answered is news.
+  if settled && height > last_height { led.notify(lights.found); }
+  if ready { last_height = height; }
+  settled = known(h_ck) && known(h_pp) && known(h_br);
+}
+
+on tick { age(); }
+
+// Row i of the card (its rows are counted from the top).
+fn row(i: num, label: str, value: str) {
+  let y = 196 + 26 * i;
+  draw.text(label, 56, y, font.Label13, theme.unit, 0.2, align.left);
+  draw.text(value, 264, y, font.Label13Semi, theme.ink, 0.2, align.right);
+}
+
+on draw {
+  draw.text("Last solo block", 160, 46, font.Label14Semi, theme.ink, 0.2, align.center);
+  draw.text("on three solo pools", 160, 66, font.Label12, theme.unit, 0.2, align.center);
+  draw.text(hero, 160, 126, font.Grotesk56, theme.ink, -2, align.center);
+  draw.text(caption, 160, 152, font.Label13, theme.unit, 0.2, align.center);
+
+  draw.fill_round_rect(40, 172, 240, 88, 18, theme.card);
+  row(0, "Pool", value1);
+  row(1, "Reward", value2);
+  row(2, "Blocks since", value3);
+}

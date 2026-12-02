@@ -1,0 +1,86 @@
+// Almost: how close this Bitcube's best share came to a block. A share that beats the network
+// difficulty is a block, and each bit of difficulty halves the odds, so the page counts the bits
+// still missing. From Bitcube values only. A new best-ever share plays the lights.
+
+var view: num = 0;        // 0 the best share ever, 1 this session's
+var ready: bool;
+var hero: str[8];         // the bits missing
+var caption: str[32];
+var harder: str[48];
+var versus: str[40];
+var frac: num;            // the dial, 0 to 1: full at a block, empty kDialBits short of one
+var last_best: num;       // the best ever at the last tick, to see a record
+var record_ticks: num = 0;
+
+const kLn2 = 0.6931471805599453;
+// The dial spans the last 24 bits: a day's best share sits near its start, and each bit gained
+// moves it by 11 degrees. Over the whole difficulty it would stand three quarters full and still.
+const kDialBits = 24;
+
+fn known(x: num): bool { return x >= 0 || x < 0; }
+
+fn update() {
+  let net = device.network_difficulty;
+  let best = view == 0 ? device.best_diff_lifetime : device.best_diff_session;
+  ready = known(net) && net > 1 && known(best) && best > 0;
+  if !ready {
+    hero = "--";
+    caption = "waiting for a share";
+    harder = "";
+    versus = "";
+    frac = 0;
+    return;
+  }
+  if best >= net || device.blocks_found > 0 {
+    hero = "0";
+    caption = "bits short: a block!";
+    harder = "This Bitcube found a block";
+    versus = fmt.si(best, 3) + " of " + fmt.si(net, 3);
+    frac = 1;
+    return;
+  }
+  let ratio = net / best;
+  let bits = math.ln(ratio) / kLn2;
+  hero = fmt.num(bits, 1, 0);
+  caption = "bits short of a block";
+  harder = "a block is " + (ratio >= 1000000 ? fmt.si(ratio, 3) : fmt.num(ratio, 0, fmtflag.grouping)) + "x harder";
+  versus = fmt.si(best, 3) + " of " + fmt.si(net, 3);
+  frac = math.max(0, 1 - bits / kDialBits);
+}
+
+on init { update(); }
+
+on tick {
+  let best = device.best_diff_lifetime;
+  // A record set now is also this session's best: a best ever that only loads late at start is not one.
+  if known(best) && last_best > 0 && best > last_best && device.best_diff_session >= best {
+    led.notify(lights.record);
+    record_ticks = 6;
+  } else if record_ticks > 0 {
+    record_ticks -= 1;
+  }
+  if known(best) { last_best = best; }
+  update();
+}
+
+on tap(x, y) {
+  view = 1 - view;
+  update();
+}
+
+on draw {
+  // The dial: open at the bottom, filled as far as the best share got.
+  draw.arc(160, 160, 132, 10, 225, 495, theme.accent_track);
+  if frac > 0 { draw.arc(160, 160, 132, 10, 225, 225 + 270 * frac, theme.accent_mid); }
+
+  draw.text(record_ticks > 0 ? "New record!" : (view == 0 ? "Best share ever" : "Best share this session"),
+            160, 84, font.Label14Semi, record_ticks > 0 ? theme.up : theme.ink, 0.2, align.center);
+  draw.text(hero, 160, 150, font.Grotesk56, theme.ink, -1, align.center);
+  draw.text(caption, 160, 174, font.Label13, theme.unit, 0.2, align.center);
+  draw.text(harder, 160, 194, font.Label12, theme.unit, 0.2, align.center);
+  if ready {
+    draw.fill_round_rect(88, 208, 144, 28, 14, theme.card);
+    draw.text(versus, 160, 227, font.Label13Semi, theme.ink, 0.2, align.center);
+  }
+  draw.text(view == 0 ? "Tap for this session" : "Tap for the best ever", 160, 256, font.Label11, theme.faint, 0.2, align.center);
+}
