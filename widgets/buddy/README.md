@@ -34,7 +34,7 @@ It blinks every six seconds, looks left and right now and then, and breathes.
 
 ## The demo
 
-Seven moods in eleven frames; too hot and block found get two frames each, to show them move. The asleep, happy, looking, blinking, loved and too-hot frames are the real widget, rendered with the values in the caption. **Three frames use a modified script**, because the simulator keeps the miner's values fixed: the best share and the block are made to change after three seconds, and the three hours of boredom are cut to five seconds.
+Seven moods in eleven frames; too hot and block found get two frames each, to show them move. The asleep, happy, looking, blinking, loved and too-hot frames are the real widget, rendered with the values in the caption. **Four frames (best share, the two block frames, bored) use a modified script**, because the simulator keeps the miner's values fixed: the best share and the block are made to change after three seconds, and the three hours of boredom are cut to five seconds.
 
 To rebuild it: `uv run --with pillow python tools/demos.py buddy`.
 
