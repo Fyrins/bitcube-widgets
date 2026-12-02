@@ -3,7 +3,7 @@
     "id": "buddy",
     "name": "Buddy",
     "author": "solo-miner.fr",
-    "version": 2,
+    "version": 3,
     "tick_s": 1,
     "hosts": []
   },
@@ -15,6 +15,14 @@
       "default": 70,
       "min": 40,
       "max": 100
+    },
+    {
+      "key": "pace",
+      "label": "Animation step (seconds)",
+      "kind": "num",
+      "default": 1,
+      "min": 1,
+      "max": 60
     }
   ],
   "sources": [],
@@ -204,6 +212,11 @@
             "param": "hot",
             "control": "number",
             "help": "Chip temperature above which Buddy starts to sweat."
+          },
+          {
+            "param": "pace",
+            "control": "number",
+            "help": "Seconds between two frames of the animation. 1 is the liveliest; a higher number is calmer and redraws the screen less often."
           }
         ]
       }
@@ -212,7 +225,8 @@
   "elements": [],
   "preview": {
     "values": {
-      "hot": 70
+      "hot": 70,
+      "pace": 1
     }
   }
 }

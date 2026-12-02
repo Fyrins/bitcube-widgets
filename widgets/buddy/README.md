@@ -16,7 +16,7 @@ A face, and one line saying why it looks that way. By priority:
 - **Bored**: nobody has tapped it and no best share has come for three hours. It looks away.
 - **Happy**: the rest of the time, with the current hashrate.
 
-It blinks every six seconds, looks up, down, left and right in turn, and breathes.
+Every mood moves: hearts rise when it is loved, it bounces with lines of surprise when excited, rolls its eyes and sighs when bored, snores when asleep. Happy, it blinks every six seconds, looks up, down, left and right in turn, and breathes.
 
 ## Gestures and lights
 
@@ -27,6 +27,7 @@ It blinks every six seconds, looks up, down, left and right in turn, and breathe
 ## Settings
 
 - **Too hot above (C)**: 70 by default, 40 to 100.
+- **Animation step (seconds)**: 1 by default, 1 to 60. The seconds between two frames of the animation. A higher number is calmer and redraws the screen less often; above 1, Buddy no longer blinks.
 
 ## Data it reads
 
@@ -34,14 +35,14 @@ It blinks every six seconds, looks up, down, left and right in turn, and breathe
 
 ## The demo
 
-Seven moods in seventeen frames; asleep gets four frames, too hot and block found two each, to show them move. The asleep, happy, four looking, blinking, loved and too-hot frames are the real widget, rendered with the values in the caption. **Four frames (best share, the two block frames, bored) use a modified script**, because the simulator keeps the miner's values fixed: the best share and the block are made to change after three seconds, and the three hours of boredom are cut to five seconds.
+Seven moods in 24 frames, several for each mood, to show them move. The asleep, happy, four looking, blinking, loved and too-hot frames are the real widget, rendered with the values in the caption. **Eight frames (the two best-share frames, the two block frames, the four bored frames) use a modified script**, because the simulator keeps the miner's values fixed: the best share and the block are made to change after three seconds, and the three hours of boredom are cut to five seconds.
 
 To rebuild it: `uv run --with pillow python tools/demos.py buddy`.
 
 ## Known limits
 
 - The 70 C default is a guess: the Bitcube's normal chip temperature is not known to me. Set it after watching your own for a day.
-- The page is redrawn every second (a draw is estimated under 100 ms).
+- At the default step the face is redrawn every second (a draw is estimated under 100 ms).
 - Moods and the pet count are not saved: they restart when the widget reloads or the setting changes.
 - A blink lasts a whole second, the shortest step the Bitcube allows. It may feel slow on the real screen.
 - The lights have not been seen: the simulator's count of light patterns is unreliable.

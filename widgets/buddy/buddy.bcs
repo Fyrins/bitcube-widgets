@@ -18,7 +18,8 @@ const kRed = 14692410;     // #E0303A, tongue
 const kBlue = 4892927;     // #4AA8FF, sweat
 
 var mood: num = 1;
-var n: num = 0;            // ticks, for the blink and where the eyes look
+var t: num = 0;            // ticks, one a second
+var n: num = 0;            // animation steps, for the blink, the beat and where the eyes look
 var blink: bool;
 var look: num = 0;         // -1 left, 0 ahead, 1 right
 var look_y: num = 0;       // -1 up, 0 ahead, 1 down
@@ -39,7 +40,10 @@ fn every(k: num): bool { return n - math.floor(n / k) * k == 0; }
 
 on tick {
   let now = time.now();
-  n += 1;
+  t += 1;
+  let pace = math.max(1, math.floor(param.pace));
+  let move = t - math.floor(t / pace) * pace == 0;
+  if move { n += 1; }
   if !known(last_touch) { last_touch = now; }
 
   let best = device.best_diff_session;
@@ -91,17 +95,17 @@ on tick {
     caption = "Mining at " + fmt.si(hs, 3) + "H/s";
   }
 
-  blink = every(6);
-  beat = n - math.floor(n / 4) * 4;
-  bob = every(2) ? 0 : 2;
-  // Look around now and then; bored, look away all the time.
-  let step = math.floor(n / 4);
-  let r = step * 7 - math.floor(step * 7 / 8) * 8;   // every other step ahead, then each way in turn
-  look = r == 1 ? -1 : (r == 3 ? 1 : 0);
-  look_y = r == 5 ? -1 : (r == 7 ? 1 : 0);
-  if mood == kBored {
-    look = every(8) ? 0 : 1;
-    look_y = 0;
+  // The animation moves one step every param.pace seconds; between steps nothing changes, so
+  // the Bitcube does not redraw the face.
+  if move {
+    blink = param.pace <= 1 && every(6);   // a slower blink would keep the eyes shut too long
+    beat = n - math.floor(n / 4) * 4;
+    bob = every(2) ? 0 : 2;
+    // Look around now and then.
+    let step = math.floor(n / 4);
+    let r = step * 7 - math.floor(step * 7 / 8) * 8;   // every other step ahead, then each way in turn
+    look = r == 1 ? -1 : (r == 3 ? 1 : 0);
+    look_y = r == 5 ? -1 : (r == 7 ? 1 : 0);
   }
 }
 
@@ -115,6 +119,13 @@ on tap(x, y) {
   led.notify(lights.pet);
 }
 
+// A small heart, its point at the bottom.
+fn heart(x: num, y: num, r: num) {
+  draw.fill_circle(x - r * 0.9, y, r, kPink);
+  draw.fill_circle(x + r * 0.9, y, r, kPink);
+  draw.triangle(x - r * 1.85, y + r * 0.35, x + r * 1.85, y + r * 0.35, x, y + r * 2.4, kPink);
+}
+
 // A drop of sweat.
 fn drop(x: num, y: num) {
   draw.fill_circle(x, y, 6, kBlue);
@@ -125,7 +136,7 @@ fn drop(x: num, y: num) {
 // looks around.
 fn eye(cx: num, cy: num, side: num) {
   if mood == kLoved {
-    draw.arc(cx, cy + 14, 26, 8, 300, 420, theme.ink);   // a happy arch
+    draw.arc(cx, cy + 14, bob == 0 ? 26 : 22, 8, 300, 420, theme.ink);   // a happy arch that squeezes
     return;
   }
   if mood == kHot {
@@ -155,16 +166,23 @@ fn eye(cx: num, cy: num, side: num) {
   let big = mood == kExcited;
   let r = big ? 36 : 30;
   draw.fill_circle(cx, cy, r, theme.ink);
-  draw.fill_circle(cx + look * 9, cy + (mood == kBored ? 8 : 2 + look_y * 10), big ? 17 : 13, theme.bg);
-  if big { draw.fill_circle(cx + 9, cy - 9, 6, theme.ink); }   // a sparkle
   if mood == kBored {
-    draw.fill_round_rect(cx - 34, cy - 36, 68, 30, 0, theme.bg);   // a heavy lid
+    // Looks away, rolls its eyes on the third beat.
+    draw.fill_circle(cx + (beat == 3 ? 0 : 10), cy + (beat == 2 ? -8 : 8), 13, theme.bg);
+  } else if big {
+    draw.fill_circle(cx, cy + 2, bob == 0 ? 17 : 20, theme.bg);
+    draw.fill_circle(cx + (bob == 0 ? 9 : -9), cy - 9, 6, theme.ink);   // a sparkle that moves
+  } else {
+    draw.fill_circle(cx + look * 9, cy + 2 + look_y * 10, 13, theme.bg);
+  }
+  if mood == kBored {
+    draw.fill_round_rect(cx - 34, cy - 36, 68, beat == 2 ? 20 : (beat == 3 ? 38 : 30), 0, theme.bg);   // a heavy lid
   }
 }
 
 on draw {
   // Breathing; at a block, it jumps.
-  let y = kEyeY + (mood == kBlock ? (bob == 0 ? -10 : 0) : bob);
+  let y = kEyeY + (mood == kBlock ? (bob == 0 ? -10 : 0) : (mood == kExcited ? (bob == 0 ? -6 : 0) : bob));
   eye(108, y, -1);
   eye(212, y, 1);
 
@@ -172,6 +190,9 @@ on draw {
     draw.fill_circle(84, y + 44, 11, kPink);    // cheeks
     draw.fill_circle(236, y + 44, 11, kPink);
     draw.arc(160, y + 34, 30, 8, 110, 250, theme.ink);
+    // Hearts that rise and grow.
+    heart(252, y - 24 - beat * 12, 5 + beat);
+    if beat >= 1 { heart(66, y - 6 - beat * 10, 4 + beat); }
   } else if mood == kBlock {
     // A wide laugh, and confetti that falls.
     draw.fill_circle(160, y + 52, 32, theme.ink);
@@ -187,8 +208,18 @@ on draw {
     draw.fill_circle(40, 150 + d, 5, theme.warn);
     draw.fill_circle(282, 146 + d, 6, theme.up);
   } else if mood == kExcited {
-    draw.fill_circle(160, y + 66, 18, theme.ink);    // an open mouth
-    draw.fill_round_rect(140, y + 44, 40, 20, 0, theme.bg);
+    // A mouth that opens wide and less wide, and lines of surprise around the head.
+    let m = bob == 0 ? 22 : 16;
+    draw.fill_circle(160, y + 62, m, theme.ink);
+    draw.fill_round_rect(136, y + 36, 48, 26, 0, theme.bg);
+    if bob == 0 {
+      draw.line(52, y - 44, 38, y - 58, 5, theme.up);
+      draw.line(268, y - 44, 282, y - 58, 5, theme.up);
+      draw.line(160, y - 56, 160, y - 74, 5, theme.up);
+    } else {
+      draw.line(40, y - 10, 22, y - 14, 5, theme.up);
+      draw.line(280, y - 10, 298, y - 14, 5, theme.up);
+    }
   } else if mood == kAsleep {
     // Snoring: the mouth breathes in and out, and the z rise one after the other.
     draw.stroke_circle(160, y + 62, beat == 1 || beat == 2 ? 11 : 6, 4, theme.ink);
@@ -210,9 +241,16 @@ on draw {
     drop(266, y - 34 + d);
     drop(276, y + 8 + d);
   } else if mood == kBored {
-    draw.pill(144, y + 60, 32, 8, theme.ink);
+    // A flat mouth; on the last beat it sighs, with a puff.
+    if beat == 3 {
+      draw.stroke_circle(160, y + 64, 8, 4, theme.ink);
+      draw.stroke_circle(198, y + 56, 5, 3, theme.unit);
+      draw.stroke_circle(216, y + 46, 7, 3, theme.faint);
+    } else {
+      draw.pill(144 + (beat == 1 ? 6 : 0), y + 60, 32, 8, theme.ink);
+    }
   } else {
-    draw.arc(160, y + 40, 26, 8, 125, 235, theme.ink);
+    if beat == 3 { draw.arc(160, y + 36, 32, 8, 115, 245, theme.ink); } else { draw.arc(160, y + 40, 26, 8, 125, 235, theme.ink); }
   }
 
   draw.text(caption, 160, 236, font.Label14Semi,
