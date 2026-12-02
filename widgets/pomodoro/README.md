@@ -8,7 +8,7 @@ A focus timer on your desk while the cube mines.
 
 - The **time left**, large, and a ring that empties.
 - The current phase: Focus in green, Break in orange.
-- How many focus phases you have finished.
+- How many focus phases you have finished, and **how many hashes the Bitcube tried while you focused** ("1 done, 36.7T hashes").
 
 ## Gestures and lights
 
@@ -24,7 +24,7 @@ A focus timer on your desk while the cube mines.
 
 ## Data it reads
 
-- The Bitcube's clock. No mining value, no web source.
+- The Bitcube's clock, and `hashrate_hs` for the hash count. No web source.
 
 ## The demo
 
@@ -35,6 +35,7 @@ To rebuild it: `uv run --with pillow python tools/demos.py pomodoro`.
 ## Known limits
 
 - The page is redrawn every second while the timer runs (a draw is estimated at 60 ms).
+- The hash count adds the hashrate of the moment at each second of a running focus: an estimate, not a count of real work.
 - The count of finished phases restarts when the widget reloads or a setting changes.
 - The simulator stops at 500 ticks, so a full 25-minute cycle could not be simulated, only the one-minute cycle.
 - Not yet tried on a real Bitcube: everything was checked in Widget Studio's simulator.
