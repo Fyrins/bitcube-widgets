@@ -104,37 +104,74 @@ on tap(x, y) {
   led.notify(lights.pet);
 }
 
-// One eye. Open eyes are a disc with a pupil that looks around.
-fn eye(cx: num, cy: num) {
+// A drop of sweat.
+fn drop(x: num, y: num) {
+  draw.fill_circle(x, y, 6, theme.ink);
+  draw.fill_circle(x, y - 7, 3, theme.ink);
+}
+
+// One eye; side is -1 for the left eye, 1 for the right. Open eyes are a disc with a pupil that
+// looks around.
+fn eye(cx: num, cy: num, side: num) {
   if mood == kLoved {
     draw.arc(cx, cy + 14, 26, 8, 300, 420, theme.ink);   // a happy arch
     return;
   }
-  if mood == kAsleep || (blink && mood != kHot) {
+  if mood == kHot {
+    // Squeezed shut: > and <.
+    draw.line(cx + side * 20, cy - 16, cx - side * 14, cy, 8, theme.ink);
+    draw.line(cx - side * 14, cy, cx + side * 20, cy + 16, 8, theme.ink);
+    return;
+  }
+  if mood == kBlock {
+    // A star that pulses.
+    let a = bob == 0 ? 34 : 26;
+    let b = a * 0.6;
+    draw.line(cx - a, cy, cx + a, cy, 8, theme.warn);
+    draw.line(cx, cy - a, cx, cy + a, 8, theme.warn);
+    draw.line(cx - b, cy - b, cx + b, cy + b, 6, theme.warn);
+    draw.line(cx - b, cy + b, cx + b, cy - b, 6, theme.warn);
+    return;
+  }
+  if mood == kAsleep || blink {
     draw.pill(cx - 28, cy - 4, 56, 8, theme.ink);
     return;
   }
-  let big = mood == kExcited || mood == kBlock;
+  let big = mood == kExcited;
   let r = big ? 36 : 30;
   draw.fill_circle(cx, cy, r, theme.ink);
   draw.fill_circle(cx + look * 9, cy + (mood == kBored ? 8 : 2), big ? 17 : 13, theme.bg);
   if big { draw.fill_circle(cx + 9, cy - 9, 6, theme.ink); }   // a sparkle
-  if mood == kBored || mood == kHot {
-    // A heavy lid over the top of the eye.
-    draw.fill_round_rect(cx - 34, cy - 36, 68, mood == kHot ? 22 : 30, 0, theme.bg);
+  if mood == kBored {
+    draw.fill_round_rect(cx - 34, cy - 36, 68, 30, 0, theme.bg);   // a heavy lid
   }
 }
 
 on draw {
-  let y = kEyeY + bob;
-  eye(108, y);
-  eye(212, y);
+  // Breathing; at a block, it jumps.
+  let y = kEyeY + (mood == kBlock ? (bob == 0 ? -10 : 0) : bob);
+  eye(108, y, -1);
+  eye(212, y, 1);
 
   if mood == kLoved {
     draw.fill_circle(84, y + 44, 11, theme.down);    // cheeks
     draw.fill_circle(236, y + 44, 11, theme.down);
     draw.arc(160, y + 34, 30, 8, 110, 250, theme.ink);
-  } else if mood == kExcited || mood == kBlock {
+  } else if mood == kBlock {
+    // A wide laugh, and confetti that falls.
+    draw.fill_circle(160, y + 52, 32, theme.ink);
+    draw.fill_round_rect(124, y + 18, 72, 34, 0, theme.bg);
+    draw.fill_circle(160, y + 72, 10, theme.down);
+    let d = bob == 0 ? 0 : 14;
+    draw.fill_circle(52, 74 + d, 6, theme.up);
+    draw.fill_circle(92, 40 + d, 5, theme.warn);
+    draw.fill_circle(150, 26 + d, 6, theme.down);
+    draw.fill_circle(190, 44 + d, 4, theme.up);
+    draw.fill_circle(234, 34 + d, 6, theme.warn);
+    draw.fill_circle(272, 78 + d, 5, theme.down);
+    draw.fill_circle(40, 150 + d, 5, theme.warn);
+    draw.fill_circle(282, 146 + d, 6, theme.up);
+  } else if mood == kExcited {
     draw.fill_circle(160, y + 66, 18, theme.ink);    // an open mouth
     draw.fill_round_rect(140, y + 44, 40, 20, 0, theme.bg);
   } else if mood == kAsleep {
@@ -142,9 +179,15 @@ on draw {
     draw.text("z", 236, y - 34, font.Label14Semi, theme.unit, 0.2, align.center);
     draw.text("z", 250, y - 50, font.Label14Semi, theme.faint, 0.2, align.center);
   } else if mood == kHot {
-    draw.pill(138, y + 60, 44, 8, theme.ink);
-    draw.fill_circle(262, y - 30, 7, theme.warn);     // a drop of sweat
-    draw.fill_circle(262, y - 38, 4, theme.warn);
+    // Red cheeks, the tongue out, and sweat that runs.
+    draw.fill_circle(78, y + 40, 13, theme.error);
+    draw.fill_circle(242, y + 40, 13, theme.error);
+    draw.pill(134, y + 56, 52, 8, theme.ink);
+    draw.pill(151, y + 60, 18, 28, theme.down);
+    let d = bob == 0 ? 0 : 12;
+    drop(52, y - 22 + d);
+    drop(266, y - 34 + d);
+    drop(276, y + 8 + d);
   } else if mood == kBored {
     draw.pill(144, y + 60, 32, 8, theme.ink);
   } else {

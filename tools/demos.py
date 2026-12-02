@@ -97,8 +97,10 @@ DEMOS = {
         ("a tap: it likes that", None, {"seconds": 2, "gestures": [TAP]}),
         ("new best share (simulated)", swap("device.best_diff_session", "(n > 3 ? 2400000 : 1200000)"), {"seconds": 9}),
         ("chip at 74 C: too hot", None, {"seconds": 9, "device": {"temp_asic_c": 74}}),
+        ("chip at 74 C: too hot", None, {"seconds": 10, "device": {"temp_asic_c": 74}}),
         ("3 hours alone (shortened): bored", swap("kBored_s = 10800", "kBored_s = 5"), {"seconds": 9}),
         ("a block (simulated)", swap("device.blocks_found", "(n > 3 ? 1 : 0)"), {"seconds": 9}),
+        ("a block (simulated)", swap("device.blocks_found", "(n > 3 ? 1 : 0)"), {"seconds": 10}),
     ],
     "next_up": [
         ("an empty calendar", None, {"seconds": 35}),

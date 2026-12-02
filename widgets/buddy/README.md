@@ -9,9 +9,9 @@ A small face that lives on the Bitcube and reacts to what the miner does.
 A face, and one line saying why it looks that way. By priority:
 
 - **Loved** (4 seconds after a tap): arched eyes, pink cheeks, and the count of pets.
-- **Block found** (10 minutes): wide sparkling eyes, open mouth, "WE FOUND A BLOCK!".
+- **Block found** (10 minutes): pulsing gold stars for eyes, a wide laugh, falling confetti, and it jumps. "WE FOUND A BLOCK!".
 - **Asleep**: the miner is not hashing. Closed eyes and a "z z".
-- **Too hot**: the chip is above the temperature you set. Heavy lids and a drop of sweat.
+- **Too hot**: the chip is above the temperature you set. Eyes squeezed shut, red cheeks, the tongue out and sweat running down.
 - **Excited** (1 minute): the session's best share just improved.
 - **Bored**: nobody has tapped it and no best share has come for three hours. It looks away.
 - **Happy**: the rest of the time, with the current hashrate.
@@ -34,7 +34,7 @@ It blinks every six seconds, looks left and right now and then, and breathes.
 
 ## The demo
 
-Nine moods in a row. The asleep, happy, looking, blinking, loved and too-hot frames are the real widget, rendered with the values in the caption. **Three frames use a modified script**, because the simulator keeps the miner's values fixed: the best share and the block are made to change after three seconds, and the three hours of boredom are cut to five seconds.
+Seven moods in eleven frames; too hot and block found get two frames each, to show them move. The asleep, happy, looking, blinking, loved and too-hot frames are the real widget, rendered with the values in the caption. **Three frames use a modified script**, because the simulator keeps the miner's values fixed: the best share and the block are made to change after three seconds, and the three hours of boredom are cut to five seconds.
 
 To rebuild it: `uv run --with pillow python tools/demos.py buddy`.
 
