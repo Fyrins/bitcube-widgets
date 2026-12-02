@@ -2,16 +2,16 @@
 
 Widgets for the Power Mining [Bitcube](https://powermining.io), the desktop Bitcoin miner with a round screen. Each widget draws one page of its carousel.
 
-| Widget | In one line | Preview |
+| Widget | In one line | Demo |
 |---|---|---|
-| [Almost](widgets/almost/) | How close did your best share come to a block? | ![Almost](widgets/almost/preview.png) |
-| [Power cost](widgets/power_cost/) | What the Bitcube's electricity costs, and what it buys. | ![Power cost](widgets/power_cost/preview.png) |
-| [Luck](widgets/luck/) | Is this session luckier than most? | ![Luck](widgets/luck/preview.png) |
-| [Halving](widgets/halving/) | How many blocks until the subsidy halves again? | ![Halving](widgets/halving/preview.png) |
-| [Pomodoro](widgets/pomodoro/) | A focus timer on your desk while the cube mines. | ![Pomodoro](widgets/pomodoro/preview.png) |
-| [Next up](widgets/next_up/) | Your next meeting, with a countdown and a light before it starts. | ![Next up](widgets/next_up/preview.png) |
-| [Buddy](widgets/buddy/) | A small face that lives on the Bitcube and reacts to what the miner does. | ![Buddy](widgets/buddy/preview.png) |
-| [Last solo block](widgets/solo_blocks/) | The latest Bitcoin block found by a solo miner. | ![Last solo block](widgets/solo_blocks/preview.png) |
+| [Almost](widgets/almost/) | How close did your best share come to a block? | ![Almost](widgets/almost/demo.gif) |
+| [Power cost](widgets/power_cost/) | What the Bitcube's electricity costs, and what it buys. | ![Power cost](widgets/power_cost/demo.gif) |
+| [Luck](widgets/luck/) | Is this session luckier than most? | ![Luck](widgets/luck/demo.gif) |
+| [Halving](widgets/halving/) | How many blocks until the subsidy halves again? | ![Halving](widgets/halving/demo.gif) |
+| [Pomodoro](widgets/pomodoro/) | A focus timer on your desk while the cube mines. | ![Pomodoro](widgets/pomodoro/demo.gif) |
+| [Next up](widgets/next_up/) | Your next meeting, with a countdown and a light before it starts. | ![Next up](widgets/next_up/demo.gif) |
+| [Buddy](widgets/buddy/) | A small face that lives on the Bitcube and reacts to what the miner does. | ![Buddy](widgets/buddy/demo.gif) |
+| [Last solo block](widgets/solo_blocks/) | The latest Bitcoin block found by a solo miner. | ![Last solo block](widgets/solo_blocks/demo.gif) |
 
 Each folder holds a README, an animated demo and the package ready to install.
 
