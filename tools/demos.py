@@ -96,7 +96,10 @@ DEMOS = {
     "buddy": [
         ("miner stopped: asleep", None, {"seconds": 9, "device": {"hashrate_hs": 0}}),
         ("mining: happy", None, {"seconds": 9}),
-        ("it looks around", None, {"seconds": 13}),
+        ("it looks down", None, {"seconds": 4}),
+        ("it looks up", None, {"seconds": 13}),
+        ("it looks right", None, {"seconds": 20}),
+        ("it looks left", None, {"seconds": 28}),
         ("it blinks", None, {"seconds": 5}),
         ("a tap: it likes that", None, {"seconds": 2, "gestures": [TAP]}),
         ("new best share (simulated)", swap("device.best_diff_session", "(n > 3 ? 2400000 : 1200000)"), {"seconds": 9}),

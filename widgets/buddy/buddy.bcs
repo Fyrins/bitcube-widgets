@@ -12,11 +12,16 @@ const kBlock = 6;
 
 const kBored_s = 10800;   // bored after three hours without a tap or a new best share
 const kEyeY = 122;
+// Fixed colours (0xRRGGBB as a number), the same on the light and the dark theme.
+const kPink = 16744360;    // #FF7FA8, cheeks
+const kRed = 14692410;     // #E0303A, tongue
+const kBlue = 4892927;     // #4AA8FF, sweat
 
 var mood: num = 1;
 var n: num = 0;            // ticks, for the blink and where the eyes look
 var blink: bool;
 var look: num = 0;         // -1 left, 0 ahead, 1 right
+var look_y: num = 0;       // -1 up, 0 ahead, 1 down
 var bob: num = 0;          // the face breathes: a pixel or two up and down
 var caption: str[40];
 var hint: str[40];
@@ -89,9 +94,13 @@ on tick {
   bob = every(2) ? 0 : 2;
   // Look around now and then; bored, look away all the time.
   let step = math.floor(n / 4);
-  let r = step * 7 - math.floor(step * 7 / 5) * 5;
+  let r = step * 7 - math.floor(step * 7 / 8) * 8;   // every other step ahead, then each way in turn
   look = r == 1 ? -1 : (r == 3 ? 1 : 0);
-  if mood == kBored { look = every(8) ? 0 : 1; }
+  look_y = r == 5 ? -1 : (r == 7 ? 1 : 0);
+  if mood == kBored {
+    look = every(8) ? 0 : 1;
+    look_y = 0;
+  }
 }
 
 on tap(x, y) {
@@ -106,8 +115,8 @@ on tap(x, y) {
 
 // A drop of sweat.
 fn drop(x: num, y: num) {
-  draw.fill_circle(x, y, 6, theme.ink);
-  draw.fill_circle(x, y - 7, 3, theme.ink);
+  draw.fill_circle(x, y, 6, kBlue);
+  draw.fill_circle(x, y - 7, 3, kBlue);
 }
 
 // One eye; side is -1 for the left eye, 1 for the right. Open eyes are a disc with a pupil that
@@ -140,7 +149,7 @@ fn eye(cx: num, cy: num, side: num) {
   let big = mood == kExcited;
   let r = big ? 36 : 30;
   draw.fill_circle(cx, cy, r, theme.ink);
-  draw.fill_circle(cx + look * 9, cy + (mood == kBored ? 8 : 2), big ? 17 : 13, theme.bg);
+  draw.fill_circle(cx + look * 9, cy + (mood == kBored ? 8 : 2 + look_y * 10), big ? 17 : 13, theme.bg);
   if big { draw.fill_circle(cx + 9, cy - 9, 6, theme.ink); }   // a sparkle
   if mood == kBored {
     draw.fill_round_rect(cx - 34, cy - 36, 68, 30, 0, theme.bg);   // a heavy lid
@@ -154,14 +163,14 @@ on draw {
   eye(212, y, 1);
 
   if mood == kLoved {
-    draw.fill_circle(84, y + 44, 11, theme.down);    // cheeks
-    draw.fill_circle(236, y + 44, 11, theme.down);
+    draw.fill_circle(84, y + 44, 11, kPink);    // cheeks
+    draw.fill_circle(236, y + 44, 11, kPink);
     draw.arc(160, y + 34, 30, 8, 110, 250, theme.ink);
   } else if mood == kBlock {
     // A wide laugh, and confetti that falls.
     draw.fill_circle(160, y + 52, 32, theme.ink);
     draw.fill_round_rect(124, y + 18, 72, 34, 0, theme.bg);
-    draw.fill_circle(160, y + 72, 10, theme.down);
+    draw.fill_circle(160, y + 72, 10, kRed);
     let d = bob == 0 ? 0 : 14;
     draw.fill_circle(52, 74 + d, 6, theme.up);
     draw.fill_circle(92, 40 + d, 5, theme.warn);
@@ -180,14 +189,14 @@ on draw {
     draw.text("z", 250, y - 50, font.Label14Semi, theme.faint, 0.2, align.center);
   } else if mood == kHot {
     // Red cheeks, the tongue out, and sweat that runs.
-    draw.fill_circle(78, y + 40, 13, theme.down);
-    draw.fill_circle(242, y + 40, 13, theme.down);
+    draw.fill_circle(78, y + 40, 13, kPink);
+    draw.fill_circle(242, y + 40, 13, kPink);
     // An open mouth, panting: the tongue hangs out of it and moves.
     let d = bob == 0 ? 0 : 12;
     draw.fill_circle(160, y + 52, 26, theme.ink);
     draw.fill_round_rect(130, y + 24, 60, 28, 0, theme.bg);
     let t = bob == 0 ? 34 : 26;
-    draw.fill_round_rect(147, y + 56, 26, t + 4, 13, draw.mix(theme.error, theme.bg, 0.25));   // a deeper red than the pink cheeks   // taller than wide: not a pill
+    draw.fill_round_rect(147, y + 56, 26, t + 4, 13, kRed);   // taller than wide: not a pill
     draw.line(160, y + 66, 160, y + 50 + t, 2, theme.bg);
     drop(52, y - 22 + d);
     drop(266, y - 34 + d);
