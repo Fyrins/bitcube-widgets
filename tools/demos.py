@@ -24,6 +24,8 @@ def almost_session(d):
                   "  if sim_sess > sim_life { sim_life = sim_sess; }\n", 1)
     d["script"] = s
 
+H = time.gmtime().tm_hour  # le simulateur est à l'heure UTC : plages creuses posées par rapport à maintenant
+
 def settings(**values):
     return lambda d: d["preview"]["values"].update(values)
 
@@ -66,6 +68,8 @@ DEMOS = {
         ("turbo mode: 22 W", None, {"seconds": 35, "device": {"power_w": 22}}),
         ("setting: 0.40 EUR per kWh", settings(price=0.40), {"seconds": 35}),
         ("setting: 0.16 USD per kWh", settings(price=0.16, currency="USD"), {"seconds": 35}),
+        ("off-peak set: 0.20 for 8 h, peak price now", settings(price_off=0.20, off_start=(H + 2) % 24, off_end=(H + 10) % 24), {"seconds": 35}),
+        ("the same, off-peak price now", settings(price_off=0.20, off_start=(H - 1) % 24, off_end=(H + 7) % 24), {"seconds": 35}),
         ("miner stopped", None, {"seconds": 35, "device": {"power_w": 0}}),
     ],
     "luck": [

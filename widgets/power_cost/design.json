@@ -3,14 +3,14 @@
     "id": "power_cost",
     "name": "Power cost",
     "author": "solo-miner.fr",
-    "version": 1,
+    "version": 2,
     "tick_s": 30,
     "hosts": []
   },
   "params": [
     {
       "key": "price",
-      "label": "Price per kWh",
+      "label": "Price per kWh (peak)",
       "kind": "num",
       "default": 0.25,
       "min": 0,
@@ -22,6 +22,46 @@
       "kind": "str",
       "default": "EUR",
       "cap": 5
+    },
+    {
+      "key": "price_off",
+      "label": "Off-peak price per kWh",
+      "kind": "num",
+      "default": 0,
+      "min": 0,
+      "max": 5
+    },
+    {
+      "key": "off_start",
+      "label": "Off-peak from (hour)",
+      "kind": "num",
+      "default": 22,
+      "min": 0,
+      "max": 24
+    },
+    {
+      "key": "off_end",
+      "label": "Off-peak until (hour)",
+      "kind": "num",
+      "default": 6,
+      "min": 0,
+      "max": 24
+    },
+    {
+      "key": "off2_start",
+      "label": "Second range from (hour)",
+      "kind": "num",
+      "default": 0,
+      "min": 0,
+      "max": 24
+    },
+    {
+      "key": "off2_end",
+      "label": "Second range until (hour)",
+      "kind": "num",
+      "default": 0,
+      "min": 0,
+      "max": 24
     }
   ],
   "sources": [],
@@ -35,12 +75,42 @@
           {
             "param": "price",
             "control": "number",
-            "help": "What you pay for one kWh, taxes included (for example 0.25)."
+            "help": "What you pay for one kWh, taxes included (for example 0.25). With an off-peak price below, this is the peak price."
           },
           {
             "param": "currency",
             "control": "text",
             "help": "Shown after the amounts: EUR, USD, GBP, ..."
+          }
+        ]
+      },
+      {
+        "title": "Off-peak hours (optional)",
+        "fields": [
+          {
+            "param": "price_off",
+            "control": "number",
+            "help": "Your off-peak price per kWh. Leave 0 if you pay one price all day."
+          },
+          {
+            "param": "off_start",
+            "control": "number",
+            "help": "Hour the off-peak price starts, 0 to 24. Use 22.5 for 22:30."
+          },
+          {
+            "param": "off_end",
+            "control": "number",
+            "help": "Hour it ends. It may be past midnight: 22 to 6."
+          },
+          {
+            "param": "off2_start",
+            "control": "number",
+            "help": "If your contract has a second off-peak range (for example 12 to 14), its start."
+          },
+          {
+            "param": "off2_end",
+            "control": "number",
+            "help": "Its end. Leave both at 0 for a single range."
           }
         ]
       }
@@ -50,7 +120,12 @@
   "preview": {
     "values": {
       "price": 0.25,
-      "currency": "EUR"
+      "currency": "EUR",
+      "price_off": 0,
+      "off_start": 22,
+      "off_end": 6,
+      "off2_start": 0,
+      "off2_end": 0
     }
   }
 }

@@ -4,14 +4,14 @@
     "id": "power_cost",
     "name": "Power cost",
     "author": "solo-miner.fr",
-    "version": 1,
+    "version": 2,
     "tick_s": 30,
     "hosts": []
   },
   "params": [
     {
       "key": "price",
-      "label": "Price per kWh",
+      "label": "Price per kWh (peak)",
       "kind": "num",
       "default": 0.25,
       "min": 0,
@@ -23,6 +23,46 @@
       "kind": "str",
       "default": "EUR",
       "cap": 5
+    },
+    {
+      "key": "price_off",
+      "label": "Off-peak price per kWh",
+      "kind": "num",
+      "default": 0,
+      "min": 0,
+      "max": 5
+    },
+    {
+      "key": "off_start",
+      "label": "Off-peak from (hour)",
+      "kind": "num",
+      "default": 22,
+      "min": 0,
+      "max": 24
+    },
+    {
+      "key": "off_end",
+      "label": "Off-peak until (hour)",
+      "kind": "num",
+      "default": 6,
+      "min": 0,
+      "max": 24
+    },
+    {
+      "key": "off2_start",
+      "label": "Second range from (hour)",
+      "kind": "num",
+      "default": 0,
+      "min": 0,
+      "max": 24
+    },
+    {
+      "key": "off2_end",
+      "label": "Second range until (hour)",
+      "kind": "num",
+      "default": 0,
+      "min": 0,
+      "max": 24
     }
   ],
   "sources": [],
@@ -36,12 +76,42 @@
           {
             "param": "price",
             "control": "number",
-            "help": "What you pay for one kWh, taxes included (for example 0.25)."
+            "help": "What you pay for one kWh, taxes included (for example 0.25). With an off-peak price below, this is the peak price."
           },
           {
             "param": "currency",
             "control": "text",
             "help": "Shown after the amounts: EUR, USD, GBP, ..."
+          }
+        ]
+      },
+      {
+        "title": "Off-peak hours (optional)",
+        "fields": [
+          {
+            "param": "price_off",
+            "control": "number",
+            "help": "Your off-peak price per kWh. Leave 0 if you pay one price all day."
+          },
+          {
+            "param": "off_start",
+            "control": "number",
+            "help": "Hour the off-peak price starts, 0 to 24. Use 22.5 for 22:30."
+          },
+          {
+            "param": "off_end",
+            "control": "number",
+            "help": "Hour it ends. It may be past midnight: 22 to 6."
+          },
+          {
+            "param": "off2_start",
+            "control": "number",
+            "help": "If your contract has a second off-peak range (for example 12 to 14), its start."
+          },
+          {
+            "param": "off2_end",
+            "control": "number",
+            "help": "Its end. Leave both at 0 for a single range."
           }
         ]
       }
@@ -51,8 +121,13 @@
   "preview": {
     "values": {
       "price": 0.25,
-      "currency": "EUR"
+      "currency": "EUR",
+      "price_off": 0,
+      "off_start": 22,
+      "off_end": 6,
+      "off2_start": 0,
+      "off2_end": 0
     }
   },
-  "script": "// Power cost: what this Bitcube's electricity costs a day, a month and a year at the owner's\n// price per kWh, next to the chance of a block today that the money buys. From Bitcube values only.\n\nvar ready: bool;\nvar subtitle: str[48];\nvar hero: str[16];\nvar hero_after: str[16];\nvar caption: str[48];\nvar value1: str[32];\nvar value2: str[32];\nvar value3: str[32];\n\nconst kTwo32 = 4294967296;\nconst kDay = 86400;\n\nfn known(x: num): bool { return x >= 0 || x < 0; }\n\n// An amount of money: \"0.07\", \"25.57\", \"1,204\".\nfn money(v: num): str {\n  return v >= 100 ? fmt.num(v, 0, fmtflag.grouping) : fmt.num(v, 2, 0);\n}\n\nfn update() {\n  let watts = device.power_w;\n  ready = known(watts) && watts > 0;\n  hero_after = param.currency + \" a day\";\n  caption = \"at \" + fmt.num(param.price, 2, 0) + \" \" + param.currency + \" per kWh\";\n  if !ready {\n    subtitle = \"Waiting for the miner\";\n    hero = \"--\";\n    value1 = \"--\";\n    value2 = \"--\";\n    value3 = \"--\";\n    return;\n  }\n  let kwh_day = watts * 24 / 1000;\n  let day = kwh_day * param.price;\n  subtitle = fmt.num(watts, 1, 0) + \" W, \" + fmt.num(kwh_day, 2, 0) + \" kWh a day\";\n  hero = money(day);\n  value1 = money(day * 30.44) + \" \" + param.currency;\n  value2 = money(day * 365.25) + \" \" + param.currency;\n  // The chance of a block today: a block takes difficulty x 2^32 hashes on average.\n  let hs = device.hashrate_hs;\n  let difficulty = device.network_difficulty;\n  if known(hs) && hs > 0 && known(difficulty) && difficulty > 0 {\n    let odds = 1 / (1 - math.pow(2.718281828459045, -kDay * hs / (difficulty * kTwo32)));\n    value3 = \"1 in \" + (odds >= 1000000 ? fmt.si(odds, 3) : fmt.num(odds, 0, fmtflag.grouping));\n  } else {\n    value3 = \"--\";\n  }\n}\n\non init { update(); }\non tick { update(); }\n\n// Row i of the card (its rows are counted from the top).\nfn row(i: num, label: str, value: str) {\n  let y = 196 + 26 * i;\n  draw.text(label, 56, y, font.Label13, theme.unit, 0.2, align.left);\n  draw.text(value, 264, y, font.Label13Semi, theme.ink, 0.2, align.right);\n}\n\non draw {\n  draw.text(\"Power cost\", 160, 46, font.Label14Semi, theme.ink, 0.2, align.center);\n  draw.text(subtitle, 160, 66, font.Label12, theme.unit, 0.2, align.center);\n\n  // The hero number, with its unit in the label font after it.\n  let wh = draw.text_width(hero, font.Grotesk56, -1);\n  let wa = draw.text_width(hero_after, font.Label14Semi, 0.2) + 10;\n  let x = 160 - (wh + wa) / 2;\n  draw.text(hero, x, 126, font.Grotesk56, theme.ink, -1, align.left);\n  draw.text(hero_after, x + wh + 10, 126, font.Label14Semi, theme.unit, 0.2, align.left);\n  draw.text(caption, 160, 152, font.Label13, theme.unit, 0.2, align.center);\n\n  draw.fill_round_rect(40, 172, 240, 88, 18, theme.card);\n  row(0, \"A month\", value1);\n  row(1, \"A year\", value2);\n  row(2, \"Block odds today\", value3);\n}\n"
+  "script": "// Power cost: what this Bitcube's electricity costs a day, a month and a year at the owner's\n// price per kWh, next to the chance of a block today that the money buys. From Bitcube values only.\n// With an off-peak price, the day is split between the two prices by the off-peak hours set (one\n// or two ranges, as on French \"heures creuses\" contracts), and the page says which price runs now.\n\nvar ready: bool;\nvar subtitle: str[48];\nvar hero: str[16];\nvar hero_after: str[16];\nvar caption: str[48];\nvar value1: str[32];\nvar value2: str[32];\nvar value3: str[32];\nvar off_now: bool;         // the off-peak price is running now\n\nconst kTwo32 = 4294967296;\nconst kDay = 86400;\n\nfn known(x: num): bool { return x >= 0 || x < 0; }\n\n// An amount of money: \"0.07\", \"25.57\", \"1,204\".\nfn money(v: num): str {\n  return v >= 100 ? fmt.num(v, 0, fmtflag.grouping) : fmt.num(v, 2, 0);\n}\n\n// The hours in a range that may run past midnight; none when it starts and ends together.\nfn span(s: num, e: num): num { return e > s ? e - s : (e < s ? 24 - s + e : 0); }\nfn within(h: num, s: num, e: num): bool { return s < e ? (h >= s && h < e) : (s > e && (h >= s || h < e)); }\n\nfn update() {\n  let watts = device.power_w;\n  ready = known(watts) && watts > 0;\n  hero_after = param.currency + \" a day\";\n  let dual = param.price_off > 0;\n  let off_h = dual ? math.min(24, span(param.off_start, param.off_end) + span(param.off2_start, param.off2_end)) : 0;\n  let now = time.now();\n  let h = time.part(now, timefield.hour) + time.part(now, timefield.minute) / 60;\n  off_now = dual && known(h) && (within(h, param.off_start, param.off_end) || within(h, param.off2_start, param.off2_end));\n  caption = (dual ? (off_now ? \"Off-peak now: \" : \"Peak now: \") : \"at \")\n          + fmt.num(off_now ? param.price_off : param.price, 2, 0) + \" \" + param.currency + \" per kWh\";\n  if !ready {\n    subtitle = \"Waiting for the miner\";\n    hero = \"--\";\n    value1 = \"--\";\n    value2 = \"--\";\n    value3 = \"--\";\n    return;\n  }\n  let kwh_day = watts * 24 / 1000;\n  let day = watts / 1000 * (off_h * param.price_off + (24 - off_h) * param.price);\n  subtitle = fmt.num(watts, 1, 0) + \" W, \" + fmt.num(kwh_day, 2, 0) + \" kWh a day\";\n  hero = money(day);\n  value1 = money(day * 30.44) + \" \" + param.currency;\n  value2 = money(day * 365.25) + \" \" + param.currency;\n  // The chance of a block today: a block takes difficulty x 2^32 hashes on average.\n  let hs = device.hashrate_hs;\n  let difficulty = device.network_difficulty;\n  if known(hs) && hs > 0 && known(difficulty) && difficulty > 0 {\n    let odds = 1 / (1 - math.pow(2.718281828459045, -kDay * hs / (difficulty * kTwo32)));\n    value3 = \"1 in \" + (odds >= 1000000 ? fmt.si(odds, 3) : fmt.num(odds, 0, fmtflag.grouping));\n  } else {\n    value3 = \"--\";\n  }\n}\n\non init { update(); }\non tick { update(); }\n\n// Row i of the card (its rows are counted from the top).\nfn row(i: num, label: str, value: str) {\n  let y = 196 + 26 * i;\n  draw.text(label, 56, y, font.Label13, theme.unit, 0.2, align.left);\n  draw.text(value, 264, y, font.Label13Semi, theme.ink, 0.2, align.right);\n}\n\non draw {\n  draw.text(\"Power cost\", 160, 46, font.Label14Semi, theme.ink, 0.2, align.center);\n  draw.text(subtitle, 160, 66, font.Label12, theme.unit, 0.2, align.center);\n\n  // The hero number, with its unit in the label font after it.\n  let wh = draw.text_width(hero, font.Grotesk56, -1);\n  let wa = draw.text_width(hero_after, font.Label14Semi, 0.2) + 10;\n  let x = 160 - (wh + wa) / 2;\n  draw.text(hero, x, 126, font.Grotesk56, theme.ink, -1, align.left);\n  draw.text(hero_after, x + wh + 10, 126, font.Label14Semi, theme.unit, 0.2, align.left);\n  draw.text(caption, 160, 152, font.Label13, off_now ? theme.up : theme.unit, 0.2, align.center);\n\n  draw.fill_round_rect(40, 172, 240, 88, 18, theme.card);\n  row(0, \"A month\", value1);\n  row(1, \"A year\", value2);\n  row(2, \"Block odds today\", value3);\n}\n"
 }

@@ -1,5 +1,7 @@
 // Power cost: what this Bitcube's electricity costs a day, a month and a year at the owner's
 // price per kWh, next to the chance of a block today that the money buys. From Bitcube values only.
+// With an off-peak price, the day is split between the two prices by the off-peak hours set (one
+// or two ranges, as on French "heures creuses" contracts), and the page says which price runs now.
 
 var ready: bool;
 var subtitle: str[48];
@@ -9,6 +11,7 @@ var caption: str[48];
 var value1: str[32];
 var value2: str[32];
 var value3: str[32];
+var off_now: bool;         // the off-peak price is running now
 
 const kTwo32 = 4294967296;
 const kDay = 86400;
@@ -20,11 +23,21 @@ fn money(v: num): str {
   return v >= 100 ? fmt.num(v, 0, fmtflag.grouping) : fmt.num(v, 2, 0);
 }
 
+// The hours in a range that may run past midnight; none when it starts and ends together.
+fn span(s: num, e: num): num { return e > s ? e - s : (e < s ? 24 - s + e : 0); }
+fn within(h: num, s: num, e: num): bool { return s < e ? (h >= s && h < e) : (s > e && (h >= s || h < e)); }
+
 fn update() {
   let watts = device.power_w;
   ready = known(watts) && watts > 0;
   hero_after = param.currency + " a day";
-  caption = "at " + fmt.num(param.price, 2, 0) + " " + param.currency + " per kWh";
+  let dual = param.price_off > 0;
+  let off_h = dual ? math.min(24, span(param.off_start, param.off_end) + span(param.off2_start, param.off2_end)) : 0;
+  let now = time.now();
+  let h = time.part(now, timefield.hour) + time.part(now, timefield.minute) / 60;
+  off_now = dual && known(h) && (within(h, param.off_start, param.off_end) || within(h, param.off2_start, param.off2_end));
+  caption = (dual ? (off_now ? "Off-peak now: " : "Peak now: ") : "at ")
+          + fmt.num(off_now ? param.price_off : param.price, 2, 0) + " " + param.currency + " per kWh";
   if !ready {
     subtitle = "Waiting for the miner";
     hero = "--";
@@ -34,7 +47,7 @@ fn update() {
     return;
   }
   let kwh_day = watts * 24 / 1000;
-  let day = kwh_day * param.price;
+  let day = watts / 1000 * (off_h * param.price_off + (24 - off_h) * param.price);
   subtitle = fmt.num(watts, 1, 0) + " W, " + fmt.num(kwh_day, 2, 0) + " kWh a day";
   hero = money(day);
   value1 = money(day * 30.44) + " " + param.currency;
@@ -70,7 +83,7 @@ on draw {
   let x = 160 - (wh + wa) / 2;
   draw.text(hero, x, 126, font.Grotesk56, theme.ink, -1, align.left);
   draw.text(hero_after, x + wh + 10, 126, font.Label14Semi, theme.unit, 0.2, align.left);
-  draw.text(caption, 160, 152, font.Label13, theme.unit, 0.2, align.center);
+  draw.text(caption, 160, 152, font.Label13, off_now ? theme.up : theme.unit, 0.2, align.center);
 
   draw.fill_round_rect(40, 172, 240, 88, 18, theme.card);
   row(0, "A month", value1);
