@@ -1,6 +1,7 @@
 // Buddy: a small face that lives on the Bitcube and reacts to what the miner does. It sleeps when
 // the miner stops, cheers at a new best share or a block, sweats when the chip runs hot, gets
-// bored when nobody has touched it for a while, and likes being tapped.
+// bored when nobody has touched it for a while, and likes being tapped. It has no mouth: the eyes
+// say it all.
 
 const kAsleep = 0;
 const kHappy = 1;
@@ -11,7 +12,9 @@ const kBored = 5;
 const kBlock = 6;
 
 const kBored_s = 10800;   // bored after three hours without a tap or a new best share
-const kEyeY = 122;
+const kEyeY = 138;
+const kEyeL = 100;
+const kEyeR = 220;
 // Fixed colours (0xRRGGBB as a number), the same on the light and the dark theme.
 const kPink = 16744360;    // #FF7FA8, cheeks
 const kRed = 14692410;     // #E0303A, tongue
@@ -134,125 +137,121 @@ fn drop(x: num, y: num) {
   draw.fill_circle(x - 2.5, y + 1, 2, 16777215);
 }
 
-// One eye; side is -1 for the left eye, 1 for the right. Open eyes are a disc with a pupil that
-// looks around.
+// An eyelid over the top of an eye, in the page's colour: it comes down by `outer` pixels on the
+// outside of the face and `inner` on the inside, so a slope makes the eye sad or tired.
+fn lid(cx: num, cy: num, r: num, side: num, outer: num, inner: num) {
+  let x0 = cx - r - 2;
+  let x1 = cx + r + 2;
+  let top = cy - r - 2;
+  let y0 = cy - r + (side < 0 ? outer : inner);
+  let y1 = cy - r + (side < 0 ? inner : outer);
+  draw.triangle(x0, top, x1, top, x1, y1, theme.bg);
+  draw.triangle(x0, top, x1, y1, x0, y0, theme.bg);
+  draw.line(x0, top, x1, y1, 3, theme.bg);   // hides the seam between the two triangles
+}
+
+// One eye; side is -1 for the left eye, 1 for the right. The face has no mouth: everything it
+// feels shows in the shape of its eyes.
 fn eye(cx: num, cy: num, side: num) {
   if mood == kLoved {
-    draw.arc(cx, cy + 14, bob == 0 ? 26 : 22, 8, 300, 420, theme.ink);   // a happy arch that squeezes
+    draw.arc(cx, cy + 16, bob == 0 ? 30 : 25, 9, 300, 420, theme.ink);   // a happy arch that squeezes
     return;
   }
-  if mood == kHot {
-    // Squeezed shut: > and <.
-    draw.line(cx + side * 20, cy - 16, cx - side * 14, cy, 8, theme.ink);
-    draw.line(cx - side * 14, cy, cx + side * 20, cy + 16, 8, theme.ink);
+  if mood == kAsleep {
+    draw.arc(cx, cy - 24, 34, 8, 135, 225, theme.ink);   // shut and relaxed, a curve
     return;
   }
   if mood == kBlock {
     // A star that pulses.
-    let a = bob == 0 ? 34 : 26;
+    let a = bob == 0 ? 38 : 28;
     let b = a * 0.6;
-    draw.line(cx - a, cy, cx + a, cy, 8, theme.warn);
-    draw.line(cx, cy - a, cx, cy + a, 8, theme.warn);
-    draw.line(cx - b, cy - b, cx + b, cy + b, 6, theme.warn);
-    draw.line(cx - b, cy + b, cx + b, cy - b, 6, theme.warn);
+    draw.line(cx - a, cy, cx + a, cy, 9, theme.warn);
+    draw.line(cx, cy - a, cx, cy + a, 9, theme.warn);
+    draw.line(cx - b, cy - b, cx + b, cy + b, 7, theme.warn);
+    draw.line(cx - b, cy + b, cx + b, cy - b, 7, theme.warn);
     return;
   }
-  if mood == kAsleep {
-    draw.arc(cx, cy - 22, 30, 7, 135, 225, theme.ink);   // shut and relaxed, a curve
+  if mood == kHot && bob == 0 {
+    // Squeezed shut: > and <.
+    draw.line(cx + side * 24, cy - 20, cx - side * 18, cy, 9, theme.ink);
+    draw.line(cx - side * 18, cy, cx + side * 24, cy + 20, 9, theme.ink);
     return;
   }
-  if blink {
-    draw.pill(cx - 28, cy - 4, 56, 8, theme.ink);
+  if blink && mood != kHot {
+    draw.pill(cx - 34, cy - 5, 68, 10, theme.ink);
     return;
   }
-  let big = mood == kExcited;
-  let r = big ? 36 : 30;
+  let r = mood == kExcited ? (bob == 0 ? 46 : 42) : 36;
   draw.fill_circle(cx, cy, r, theme.ink);
   if mood == kBored {
-    // Looks away, rolls its eyes on the third beat.
-    draw.fill_circle(cx + (beat == 3 ? 0 : 10), cy + (beat == 2 ? -8 : 8), 13, theme.bg);
-  } else if big {
-    draw.fill_circle(cx, cy + 2, bob == 0 ? 17 : 20, theme.bg);
-    draw.fill_circle(cx + (bob == 0 ? 9 : -9), cy - 9, 6, theme.ink);   // a sparkle that moves
+    // Looks away, rolls its eyes on the third beat, lets the lid drop on the fourth.
+    draw.fill_circle(cx + (beat == 3 ? 0 : 13), cy + (beat == 2 ? -10 : 10), 15, theme.bg);
+    lid(cx, cy, r, side, beat == 2 ? 22 : (beat == 3 ? 48 : 36), beat == 2 ? 22 : (beat == 3 ? 48 : 36));
+  } else if mood == kHot {
+    // Worn out: the pupils sink and the lids droop on the outside.
+    draw.fill_circle(cx, cy + 14, 13, theme.bg);
+    lid(cx, cy, r, side, 44, 16);
+  } else if mood == kExcited {
+    draw.fill_circle(cx, cy + 2, bob == 0 ? 22 : 26, theme.bg);
+    draw.fill_circle(cx + (bob == 0 ? 11 : -11), cy - 11, 7, theme.ink);   // a sparkle that moves
   } else {
-    draw.fill_circle(cx + look * 9, cy + 2 + look_y * 10, 13, theme.bg);
-  }
-  if mood == kBored {
-    draw.fill_round_rect(cx - 34, cy - 36, 68, beat == 2 ? 20 : (beat == 3 ? 38 : 30), 0, theme.bg);   // a heavy lid
+    draw.fill_circle(cx + look * 12, cy + 2 + look_y * 12, 16, theme.bg);
+    // One beat in four it smiles with its eyes: the cheeks push the bottom of the eyes up.
+    if beat == 3 { draw.fill_circle(cx, cy + 94, 72, theme.bg); }
   }
 }
 
 on draw {
-  // Breathing; at a block, it jumps.
-  let y = kEyeY + (mood == kBlock ? (bob == 0 ? -10 : 0) : (mood == kExcited ? (bob == 0 ? -6 : 0) : bob));
-  eye(108, y, -1);
-  eye(212, y, 1);
+  // Breathing; at a block or a best share it jumps; asleep it rises and falls slowly.
+  let y = kEyeY;
+  if mood == kBlock { y += bob == 0 ? -10 : 0; }
+  else if mood == kExcited { y += bob == 0 ? -8 : 0; }
+  else if mood == kAsleep { y += beat == 1 || beat == 2 ? -4 : 0; }
+  else { y += bob; }
+  eye(kEyeL, y, -1);
+  eye(kEyeR, y, 1);
 
   if mood == kLoved {
-    draw.fill_circle(84, y + 44, 11, kPink);    // cheeks
-    draw.fill_circle(236, y + 44, 11, kPink);
-    draw.arc(160, y + 34, 30, 8, 110, 250, theme.ink);
+    draw.fill_circle(72, y + 50, 12, kPink);    // cheeks
+    draw.fill_circle(248, y + 50, 12, kPink);
     // Hearts that rise and grow.
-    heart(252, y - 24 - beat * 12, 5 + beat);
-    if beat >= 1 { heart(66, y - 6 - beat * 10, 4 + beat); }
+    heart(262, y - 36 - beat * 12, 5 + beat);
+    if beat >= 1 { heart(58, y - 20 - beat * 10, 4 + beat); }
   } else if mood == kBlock {
-    // A wide laugh, and confetti that falls.
-    draw.fill_circle(160, y + 52, 32, theme.ink);
-    draw.fill_round_rect(124, y + 18, 72, 34, 0, theme.bg);
-    draw.fill_circle(160, y + 72, 10, kRed);
+    // Confetti that falls.
     let d = bob == 0 ? 0 : 14;
     draw.fill_circle(52, 74 + d, 6, theme.up);
     draw.fill_circle(92, 40 + d, 5, theme.warn);
-    draw.fill_circle(150, 26 + d, 6, theme.down);
+    draw.fill_circle(150, 26 + d, 6, kRed);
     draw.fill_circle(190, 44 + d, 4, theme.up);
     draw.fill_circle(234, 34 + d, 6, theme.warn);
-    draw.fill_circle(272, 78 + d, 5, theme.down);
+    draw.fill_circle(272, 78 + d, 5, kRed);
     draw.fill_circle(40, 150 + d, 5, theme.warn);
     draw.fill_circle(282, 146 + d, 6, theme.up);
+    draw.fill_circle(160, 196 + d, 5, kPink);
   } else if mood == kExcited {
-    // A mouth that opens wide and less wide, and lines of surprise around the head.
-    let m = bob == 0 ? 22 : 16;
-    draw.fill_circle(160, y + 62, m, theme.ink);
-    draw.fill_round_rect(136, y + 36, 48, 26, 0, theme.bg);
+    // Lines of surprise around the head.
     if bob == 0 {
-      draw.line(52, y - 44, 38, y - 58, 5, theme.up);
-      draw.line(268, y - 44, 282, y - 58, 5, theme.up);
-      draw.line(160, y - 56, 160, y - 74, 5, theme.up);
+      draw.line(46, y - 52, 32, y - 66, 5, theme.up);
+      draw.line(274, y - 52, 288, y - 66, 5, theme.up);
+      draw.line(160, y - 58, 160, y - 76, 5, theme.up);
     } else {
-      draw.line(40, y - 10, 22, y - 14, 5, theme.up);
-      draw.line(280, y - 10, 298, y - 14, 5, theme.up);
+      draw.line(40, y - 4, 22, y - 8, 5, theme.up);
+      draw.line(280, y - 4, 298, y - 8, 5, theme.up);
     }
   } else if mood == kAsleep {
-    // Snoring: the mouth breathes in and out, and the z rise one after the other.
-    draw.stroke_circle(160, y + 62, beat == 1 || beat == 2 ? 11 : 6, 4, theme.ink);
-    if beat >= 1 { draw.text("z", 232, y - 26, font.Label12, theme.unit, 0.2, align.center); }
-    if beat >= 2 { draw.text("z", 246, y - 44, font.Label14Semi, theme.unit, 0.2, align.center); }
-    if beat >= 3 { draw.text("Z", 262, y - 64, font.Label14Semi, theme.ink, 0.2, align.center); }
+    // The z rise one after the other.
+    if beat >= 1 { draw.text("z", 250, y - 44, font.Label12, theme.unit, 0.2, align.center); }
+    if beat >= 2 { draw.text("z", 260, y - 60, font.Label14Semi, theme.unit, 0.2, align.center); }
+    if beat >= 3 { draw.text("Z", 270, y - 78, font.Label14Semi, theme.ink, 0.2, align.center); }
   } else if mood == kHot {
-    // Red cheeks, the tongue out, and sweat that runs.
-    draw.fill_circle(78, y + 40, 13, kPink);
-    draw.fill_circle(242, y + 40, 13, kPink);
-    // An open mouth, panting: the tongue hangs out of it and moves.
+    // Pink cheeks, and sweat that runs.
+    draw.fill_circle(66, y + 52, 13, kPink);
+    draw.fill_circle(254, y + 52, 13, kPink);
     let d = bob == 0 ? 0 : 12;
-    draw.fill_circle(160, y + 52, 26, theme.ink);
-    draw.fill_round_rect(130, y + 24, 60, 28, 0, theme.bg);
-    let t = bob == 0 ? 34 : 26;
-    draw.fill_round_rect(147, y + 56, 26, t + 4, 13, kRed);   // taller than wide: not a pill
-    draw.line(160, y + 66, 160, y + 50 + t, 2, theme.bg);
-    drop(52, y - 22 + d);
-    drop(266, y - 34 + d);
-    drop(276, y + 8 + d);
-  } else if mood == kBored {
-    // A flat mouth; on the last beat it sighs, with a puff.
-    if beat == 3 {
-      draw.stroke_circle(160, y + 64, 8, 4, theme.ink);
-      draw.stroke_circle(198, y + 56, 5, 3, theme.unit);
-      draw.stroke_circle(216, y + 46, 7, 3, theme.faint);
-    } else {
-      draw.pill(144 + (beat == 1 ? 6 : 0), y + 60, 32, 8, theme.ink);
-    }
-  } else {
-    if beat == 3 { draw.arc(160, y + 36, 32, 8, 115, 245, theme.ink); } else { draw.arc(160, y + 40, 26, 8, 125, 235, theme.ink); }
+    drop(44, y - 26 + d);
+    drop(160, y - 44 + d);
+    drop(278, y - 30 + d);
   }
 
   draw.text(caption, 160, 236, font.Label14Semi,

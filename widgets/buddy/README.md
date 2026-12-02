@@ -6,17 +6,15 @@ A small face that lives on the Bitcube and reacts to what the miner does.
 
 ## What it shows
 
-A face, and one line saying why it looks that way. By priority:
+A pair of eyes, and one line saying why they look that way. Buddy has no mouth: everything it feels shows in the shape of its eyes. By priority:
 
-- **Loved** (4 seconds after a tap): arched eyes, pink cheeks, and the count of pets.
-- **Block found** (10 minutes): pulsing gold stars for eyes, a wide laugh, falling confetti, and it jumps. "WE FOUND A BLOCK!".
-- **Asleep**: the miner is not hashing. Eyes shut in a curve, a mouth that breathes in and out, and "z z Z" rising one after the other, in four steps.
-- **Too hot**: the chip is above the temperature you set. Eyes squeezed shut, pink cheeks, an open panting mouth with a red tongue, and blue drops of sweat running down.
-- **Excited** (1 minute): the session's best share just improved.
-- **Bored**: nobody has tapped it and no best share has come for three hours. It looks away.
-- **Happy**: the rest of the time, with the current hashrate.
-
-Every mood moves: hearts rise when it is loved, it bounces with lines of surprise when excited, rolls its eyes and sighs when bored, snores when asleep. Happy, it blinks every six seconds, looks up, down, left and right in turn, and breathes.
+- **Loved** (4 seconds after a tap): eyes arched and squeezing, pink cheeks, hearts rising, and the count of pets.
+- **Block found** (10 minutes): pulsing gold stars for eyes, falling confetti, and it jumps. "WE FOUND A BLOCK!".
+- **Asleep**: the miner is not hashing. Eyes shut in a curve that rises and falls, and "z z Z" rising one after the other.
+- **Too hot**: the chip is above the temperature you set. Eyes squeezed shut, then worn out under drooping lids, with pink cheeks and blue drops of sweat running down.
+- **Excited** (1 minute): the session's best share just improved. Wide eyes with a sparkle, a bounce, and lines of surprise.
+- **Bored**: nobody has tapped it and no best share has come for three hours. Heavy lids, a look to the side, eyes rolled up, then nearly shut.
+- **Happy**: the rest of the time, with the current hashrate. It blinks every six seconds, looks up, down, left and right in turn, and smiles with its eyes one second in four.
 
 ## Gestures and lights
 

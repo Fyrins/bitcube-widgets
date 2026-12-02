@@ -3,7 +3,7 @@
     "id": "buddy",
     "name": "Buddy",
     "author": "solo-miner.fr",
-    "version": 3,
+    "version": 4,
     "tick_s": 1,
     "hosts": []
   },
