@@ -3,7 +3,7 @@
     "id": "buddy",
     "name": "Buddy",
     "author": "solo-miner.fr",
-    "version": 5,
+    "version": 6,
     "tick_s": 1,
     "hosts": []
   },
@@ -23,6 +23,14 @@
       "default": 25,
       "min": 0,
       "max": 60
+    },
+    {
+      "key": "bored",
+      "label": "Bored after (hours)",
+      "kind": "num",
+      "default": 3,
+      "min": 0,
+      "max": 48
     },
     {
       "key": "pace",
@@ -227,6 +235,11 @@
             "help": "Chip temperature below which Buddy starts to shiver. 0 turns it off."
           },
           {
+            "param": "bored",
+            "control": "number",
+            "help": "Hours without a tap or a new best share before Buddy gets bored. 0 means never."
+          },
+          {
             "param": "pace",
             "control": "number",
             "help": "Seconds between two frames of the animation. 1 is the liveliest; a higher number is calmer and redraws the screen less often."
@@ -240,7 +253,8 @@
     "values": {
       "hot": 70,
       "pace": 1,
-      "cold": 25
+      "cold": 25,
+      "bored": 3
     }
   }
 }

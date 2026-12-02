@@ -13,7 +13,7 @@ const kBored = 5;
 const kBlock = 6;
 const kCold = 7;
 
-const kBored_s = 10800;   // bored after three hours without a tap or a new best share
+const kHour = 3600;
 const kEyeY = 138;
 const kEyeL = 100;
 const kEyeR = 220;
@@ -97,7 +97,7 @@ on tick {
     mood = kExcited;
     caption = "New best share!";
     hint = fmt.si(best, 3);
-  } else if now - last_touch > kBored_s {
+  } else if param.bored > 0 && now - last_touch > param.bored * kHour {
     mood = kBored;
     caption = "Bored...";
   } else {

@@ -14,7 +14,7 @@ A pair of eyes, and one line saying why they look that way. Buddy has no mouth: 
 - **Too hot**: the chip is above the temperature you set. Eyes squeezed shut, then worn out under drooping lids, with pink cheeks and blue drops of sweat running down.
 - **Too cold**: the chip is below the temperature you set. Pupils shrunk to a dot, lower lids pushed up, it shivers from side to side under falling snowflakes.
 - **Excited** (1 minute): the session's best share just improved. Wide eyes with a sparkle, a bounce, and lines of surprise.
-- **Bored**: nobody has tapped it and no best share has come for three hours. Heavy lids, a look to the side, eyes rolled up, then nearly shut.
+- **Bored**: nobody has tapped it and no best share has come for the time you set (three hours by default). Heavy lids, a look to the side, eyes rolled up, then nearly shut.
 - **Happy**: the rest of the time, with the current hashrate. It blinks every six seconds, looks up, down, left and right in turn, and smiles with its eyes one second in four.
 
 ## Gestures and lights
@@ -27,6 +27,7 @@ A pair of eyes, and one line saying why they look that way. Buddy has no mouth: 
 
 - **Too hot above (C)**: 70 by default, 40 to 100.
 - **Too cold below (C)**: 25 by default, 0 to 60. 0 turns it off.
+- **Bored after (hours)**: 3 by default, 0 to 48. 0 means never.
 - **Animation step (seconds)**: 1 by default, 1 to 60. The seconds between two frames of the animation. A higher number is calmer and redraws the screen less often; above 1, Buddy no longer blinks.
 
 ## Data it reads
@@ -35,7 +36,7 @@ A pair of eyes, and one line saying why they look that way. Buddy has no mouth: 
 
 ## The demo
 
-Eight moods in 26 frames, several for each mood, to show them move. The asleep, happy, four looking, blinking, loved and too-hot frames are the real widget, rendered with the values in the caption. **Eight frames (the two best-share frames, the two block frames, the four bored frames) use a modified script**, because the simulator keeps the miner's values fixed: the best share and the block are made to change after three seconds, and the three hours of boredom are cut to five seconds.
+Eight moods in 26 frames, several for each mood, to show them move. The asleep, happy, four looking, blinking, loved and too-hot frames are the real widget, rendered with the values in the caption. **Eight frames (the two best-share frames, the two block frames, the four bored frames) use a modified script**, because the simulator keeps the miner's values fixed: the best share and the block are made to change after three seconds, and the three hours of boredom are cut to six seconds.
 
 To rebuild it: `uv run --with pillow python tools/demos.py buddy`.
 
