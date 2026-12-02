@@ -162,13 +162,10 @@ fn eye(cx: num, cy: num, side: num) {
     return;
   }
   if mood == kBlock {
-    // A star that pulses.
-    let a = bob == 0 ? 38 : 28;
-    let b = a * 0.6;
-    draw.line(cx - a, cy, cx + a, cy, 9, theme.warn);
-    draw.line(cx, cy - a, cx, cy + a, 9, theme.warn);
-    draw.line(cx - b, cy - b, cx + b, cy + b, 7, theme.warn);
-    draw.line(cx - b, cy + b, cx + b, cy - b, 7, theme.warn);
+    // Overjoyed: ^ ^, taller on the jump.
+    let h = bob == 0 ? 30 : 22;
+    draw.line(cx - 30, cy + 14, cx, cy + 14 - h, 10, theme.ink);
+    draw.line(cx, cy + 14 - h, cx + 30, cy + 14, 10, theme.ink);
     return;
   }
   if mood == kHot && bob == 0 {

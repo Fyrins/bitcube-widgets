@@ -9,7 +9,7 @@ A small face that lives on the Bitcube and reacts to what the miner does.
 A pair of eyes, and one line saying why they look that way. Buddy has no mouth: everything it feels shows in the shape of its eyes. By priority:
 
 - **Loved** (4 seconds after a tap): eyes arched and squeezing, pink cheeks, hearts rising, and the count of pets.
-- **Block found** (10 minutes): pulsing gold stars for eyes, falling confetti, and it jumps. "WE FOUND A BLOCK!".
+- **Block found** (10 minutes): eyes shut in a joyful ^ ^, falling confetti, and it jumps. "WE FOUND A BLOCK!".
 - **Asleep**: the miner is not hashing. Eyes shut in a curve that rises and falls, and "z z Z" rising one after the other.
 - **Too hot**: the chip is above the temperature you set. Eyes squeezed shut, then worn out under drooping lids, with pink cheeks and blue drops of sweat running down.
 - **Excited** (1 minute): the session's best share just improved. Wide eyes with a sparkle, a bounce, and lines of surprise.
