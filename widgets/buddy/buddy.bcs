@@ -180,15 +180,14 @@ on draw {
     draw.text("z", 250, y - 50, font.Label14Semi, theme.faint, 0.2, align.center);
   } else if mood == kHot {
     // Red cheeks, the tongue out, and sweat that runs.
-    let blush = draw.mix(theme.warn, theme.bg, 0.4);    // flushed orange, so the red tongue stands apart
-    draw.fill_circle(78, y + 40, 13, blush);
-    draw.fill_circle(242, y + 40, 13, blush);
+    draw.fill_circle(78, y + 40, 13, theme.down);
+    draw.fill_circle(242, y + 40, 13, theme.down);
     // An open mouth, panting: the tongue hangs out of it and moves.
     let d = bob == 0 ? 0 : 12;
     draw.fill_circle(160, y + 52, 26, theme.ink);
     draw.fill_round_rect(130, y + 24, 60, 28, 0, theme.bg);
     let t = bob == 0 ? 34 : 26;
-    draw.fill_round_rect(147, y + 56, 26, t + 4, 13, theme.down);   // taller than wide: not a pill
+    draw.fill_round_rect(147, y + 56, 26, t + 4, 13, draw.mix(theme.error, theme.bg, 0.25));   // a deeper red than the pink cheeks   // taller than wide: not a pill
     draw.line(160, y + 66, 160, y + 50 + t, 2, theme.bg);
     drop(52, y - 22 + d);
     drop(266, y - 34 + d);
