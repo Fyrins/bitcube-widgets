@@ -11,7 +11,7 @@ A face, and one line saying why it looks that way. By priority:
 - **Loved** (4 seconds after a tap): arched eyes, pink cheeks, and the count of pets.
 - **Block found** (10 minutes): pulsing gold stars for eyes, a wide laugh, falling confetti, and it jumps. "WE FOUND A BLOCK!".
 - **Asleep**: the miner is not hashing. Closed eyes and a "z z".
-- **Too hot**: the chip is above the temperature you set. Eyes squeezed shut, red cheeks, the tongue out and sweat running down.
+- **Too hot**: the chip is above the temperature you set. Eyes squeezed shut, flushed orange cheeks, an open panting mouth with a red tongue, and sweat running down.
 - **Excited** (1 minute): the session's best share just improved.
 - **Bored**: nobody has tapped it and no best share has come for three hours. It looks away.
 - **Happy**: the rest of the time, with the current hashrate.
