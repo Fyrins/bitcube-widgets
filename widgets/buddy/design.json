@@ -1,0 +1,218 @@
+{
+  "meta": {
+    "id": "buddy",
+    "name": "Buddy",
+    "author": "solo-miner.fr",
+    "version": 1,
+    "tick_s": 1,
+    "hosts": []
+  },
+  "params": [
+    {
+      "key": "hot",
+      "label": "Too hot above (C)",
+      "kind": "num",
+      "default": 70,
+      "min": 40,
+      "max": 100
+    }
+  ],
+  "sources": [],
+  "assets": [],
+  "lights": [
+    {
+      "id": "pet",
+      "repeat": 1,
+      "keyframes": [
+        {
+          "rgb": [
+            [
+              255,
+              60,
+              120
+            ],
+            [
+              255,
+              60,
+              120
+            ],
+            [
+              255,
+              60,
+              120
+            ],
+            [
+              255,
+              60,
+              120
+            ]
+          ],
+          "hold_ms": 300,
+          "mode": "fade"
+        },
+        {
+          "rgb": [
+            [
+              30,
+              6,
+              14
+            ],
+            [
+              30,
+              6,
+              14
+            ],
+            [
+              30,
+              6,
+              14
+            ],
+            [
+              30,
+              6,
+              14
+            ]
+          ],
+          "hold_ms": 300,
+          "mode": "fade"
+        }
+      ]
+    },
+    {
+      "id": "cheer",
+      "repeat": 4,
+      "keyframes": [
+        {
+          "rgb": [
+            [
+              255,
+              150,
+              0
+            ],
+            [
+              255,
+              150,
+              0
+            ],
+            [
+              255,
+              150,
+              0
+            ],
+            [
+              255,
+              150,
+              0
+            ]
+          ],
+          "hold_ms": 300,
+          "mode": "fade"
+        },
+        {
+          "rgb": [
+            [
+              40,
+              20,
+              0
+            ],
+            [
+              40,
+              20,
+              0
+            ],
+            [
+              40,
+              20,
+              0
+            ],
+            [
+              40,
+              20,
+              0
+            ]
+          ],
+          "hold_ms": 300,
+          "mode": "fade"
+        }
+      ]
+    },
+    {
+      "id": "block",
+      "repeat": 12,
+      "keyframes": [
+        {
+          "rgb": [
+            [
+              255,
+              200,
+              0
+            ],
+            [
+              255,
+              200,
+              0
+            ],
+            [
+              255,
+              200,
+              0
+            ],
+            [
+              255,
+              200,
+              0
+            ]
+          ],
+          "hold_ms": 250,
+          "mode": "fade"
+        },
+        {
+          "rgb": [
+            [
+              0,
+              255,
+              90
+            ],
+            [
+              0,
+              255,
+              90
+            ],
+            [
+              0,
+              255,
+              90
+            ],
+            [
+              0,
+              255,
+              90
+            ]
+          ],
+          "hold_ms": 250,
+          "mode": "fade"
+        }
+      ]
+    }
+  ],
+  "form": {
+    "groups": [
+      {
+        "title": "Buddy",
+        "fields": [
+          {
+            "param": "hot",
+            "control": "number",
+            "help": "Chip temperature above which Buddy starts to sweat."
+          }
+        ]
+      }
+    ]
+  },
+  "elements": [],
+  "preview": {
+    "values": {
+      "hot": 70
+    }
+  }
+}

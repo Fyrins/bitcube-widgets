@@ -10,6 +10,7 @@ Widgets for the Power Mining [Bitcube](https://powermining.io), the desktop Bitc
 | [Halving](widgets/halving/) | How many blocks until the subsidy halves again? | ![Halving](widgets/halving/preview.png) |
 | [Pomodoro](widgets/pomodoro/) | A focus timer on your desk while the cube mines. | ![Pomodoro](widgets/pomodoro/preview.png) |
 | [Next up](widgets/next_up/) | Your next meeting, with a countdown and a light before it starts. | ![Next up](widgets/next_up/preview.png) |
+| [Buddy](widgets/buddy/) | A small face that lives on the Bitcube and reacts to what the miner does. | ![Buddy](widgets/buddy/preview.png) |
 | [Last solo block](widgets/solo_blocks/) | The latest Bitcoin block found by a solo miner. | ![Last solo block](widgets/solo_blocks/preview.png) |
 
 Each folder holds a README, an animated demo and the package ready to install.

@@ -46,6 +46,13 @@ def meeting(minutes_from_now, title, place=""):
             *([f"LOCATION:{place}"] if place else []), "END:VEVENT", "END:VCALENDAR", ""])
     return change
 
+def swap(old, new):
+    """Remplace un fragment du script, pour provoquer un événement que le simulateur ne produit pas."""
+    def change(d):
+        assert old in d["script"], old
+        d["script"] = d["script"].replace(old, new)
+    return change
+
 def no_answer(d):
     d["samples"] = {}
 
@@ -81,6 +88,17 @@ DEMOS = {
         ("demo set to 1 min: running", settings(focus=1, rest=1), {"seconds": 31, "gestures": [TAP]}),
         ("focus over: the break starts", settings(focus=1, rest=1), {"seconds": 71, "gestures": [TAP]}),
         ("break over: ready for the next", settings(focus=1, rest=1), {"seconds": 131, "gestures": [TAP]}),
+    ],
+    "buddy": [
+        ("miner stopped: asleep", None, {"seconds": 9, "device": {"hashrate_hs": 0}}),
+        ("mining: happy", None, {"seconds": 9}),
+        ("it looks around", None, {"seconds": 13}),
+        ("it blinks", None, {"seconds": 5}),
+        ("a tap: it likes that", None, {"seconds": 2, "gestures": [TAP]}),
+        ("new best share (simulated)", swap("device.best_diff_session", "(n > 3 ? 2400000 : 1200000)"), {"seconds": 9}),
+        ("chip at 74 C: too hot", None, {"seconds": 9, "device": {"temp_asic_c": 74}}),
+        ("3 hours alone (shortened): bored", swap("kBored_s = 10800", "kBored_s = 5"), {"seconds": 9}),
+        ("a block (simulated)", swap("device.blocks_found", "(n > 3 ? 1 : 0)"), {"seconds": 9}),
     ],
     "next_up": [
         ("an empty calendar", None, {"seconds": 35}),

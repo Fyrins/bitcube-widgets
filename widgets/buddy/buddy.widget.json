@@ -1,0 +1,220 @@
+{
+  "format": 1,
+  "meta": {
+    "id": "buddy",
+    "name": "Buddy",
+    "author": "solo-miner.fr",
+    "version": 1,
+    "tick_s": 1,
+    "hosts": []
+  },
+  "params": [
+    {
+      "key": "hot",
+      "label": "Too hot above (C)",
+      "kind": "num",
+      "default": 70,
+      "min": 40,
+      "max": 100
+    }
+  ],
+  "sources": [],
+  "assets": [],
+  "lights": [
+    {
+      "id": "pet",
+      "repeat": 1,
+      "keyframes": [
+        {
+          "rgb": [
+            [
+              255,
+              60,
+              120
+            ],
+            [
+              255,
+              60,
+              120
+            ],
+            [
+              255,
+              60,
+              120
+            ],
+            [
+              255,
+              60,
+              120
+            ]
+          ],
+          "hold_ms": 300,
+          "mode": "fade"
+        },
+        {
+          "rgb": [
+            [
+              30,
+              6,
+              14
+            ],
+            [
+              30,
+              6,
+              14
+            ],
+            [
+              30,
+              6,
+              14
+            ],
+            [
+              30,
+              6,
+              14
+            ]
+          ],
+          "hold_ms": 300,
+          "mode": "fade"
+        }
+      ]
+    },
+    {
+      "id": "cheer",
+      "repeat": 4,
+      "keyframes": [
+        {
+          "rgb": [
+            [
+              255,
+              150,
+              0
+            ],
+            [
+              255,
+              150,
+              0
+            ],
+            [
+              255,
+              150,
+              0
+            ],
+            [
+              255,
+              150,
+              0
+            ]
+          ],
+          "hold_ms": 300,
+          "mode": "fade"
+        },
+        {
+          "rgb": [
+            [
+              40,
+              20,
+              0
+            ],
+            [
+              40,
+              20,
+              0
+            ],
+            [
+              40,
+              20,
+              0
+            ],
+            [
+              40,
+              20,
+              0
+            ]
+          ],
+          "hold_ms": 300,
+          "mode": "fade"
+        }
+      ]
+    },
+    {
+      "id": "block",
+      "repeat": 12,
+      "keyframes": [
+        {
+          "rgb": [
+            [
+              255,
+              200,
+              0
+            ],
+            [
+              255,
+              200,
+              0
+            ],
+            [
+              255,
+              200,
+              0
+            ],
+            [
+              255,
+              200,
+              0
+            ]
+          ],
+          "hold_ms": 250,
+          "mode": "fade"
+        },
+        {
+          "rgb": [
+            [
+              0,
+              255,
+              90
+            ],
+            [
+              0,
+              255,
+              90
+            ],
+            [
+              0,
+              255,
+              90
+            ],
+            [
+              0,
+              255,
+              90
+            ]
+          ],
+          "hold_ms": 250,
+          "mode": "fade"
+        }
+      ]
+    }
+  ],
+  "form": {
+    "groups": [
+      {
+        "title": "Buddy",
+        "fields": [
+          {
+            "param": "hot",
+            "control": "number",
+            "help": "Chip temperature above which Buddy starts to sweat."
+          }
+        ]
+      }
+    ]
+  },
+  "elements": [],
+  "preview": {
+    "values": {
+      "hot": 70
+    }
+  },
+  "script": "// Buddy: a small face that lives on the Bitcube and reacts to what the miner does. It sleeps when\n// the miner stops, cheers at a new best share or a block, sweats when the chip runs hot, gets\n// bored when nobody has touched it for a while, and likes being tapped.\n\nconst kAsleep = 0;\nconst kHappy = 1;\nconst kExcited = 2;\nconst kLoved = 3;\nconst kHot = 4;\nconst kBored = 5;\nconst kBlock = 6;\n\nconst kBored_s = 10800;   // bored after three hours without a tap or a new best share\nconst kEyeY = 122;\n\nvar mood: num = 1;\nvar n: num = 0;            // ticks, for the blink and where the eyes look\nvar blink: bool;\nvar look: num = 0;         // -1 left, 0 ahead, 1 right\nvar bob: num = 0;          // the face breathes: a pixel or two up and down\nvar caption: str[40];\nvar hint: str[40];\nvar pets: num = 0;\nvar last_touch: num;       // the clock at the last tap or new best share\nvar loved_until: num = 0;\nvar cheer_until: num = 0;\nvar block_until: num = 0;\nvar last_best: num = 0;\nvar last_blocks: num;\n\nfn known(x: num): bool { return x >= 0 || x < 0; }\nfn every(k: num): bool { return n - math.floor(n / k) * k == 0; }\n\non tick {\n  let now = time.now();\n  n += 1;\n  if !known(last_touch) { last_touch = now; }\n\n  let best = device.best_diff_session;\n  if known(best) {\n    if last_best > 0 && best > last_best {\n      cheer_until = now + 60;\n      last_touch = now;\n      led.notify(lights.cheer);\n    }\n    last_best = best;\n  }\n  let blocks = device.blocks_found;\n  if known(blocks) {\n    if known(last_blocks) && blocks > last_blocks {\n      block_until = now + 600;\n      last_touch = now;\n      led.notify(lights.block);\n    }\n    last_blocks = blocks;\n  }\n\n  let hs = device.hashrate_hs;\n  let temp = device.temp_asic_c;\n  hint = \"Tap to pet\";\n  if now < loved_until {\n    mood = kLoved;\n    caption = fmt.num(pets, 0, 0) + (pets == 1 ? \" pet so far\" : \" pets so far\");\n    hint = \"\";\n  } else if now < block_until {\n    mood = kBlock;\n    caption = \"WE FOUND A BLOCK!\";\n  } else if !(hs > 0) {\n    mood = kAsleep;\n    caption = \"Sleeping\";\n    hint = \"The miner is not hashing\";\n  } else if temp >= param.hot {\n    mood = kHot;\n    caption = \"Too hot: \" + fmt.num(temp, 0, 0) + \" C\";\n    hint = \"Give me some air\";\n  } else if now < cheer_until {\n    mood = kExcited;\n    caption = \"New best share!\";\n    hint = fmt.si(best, 3);\n  } else if now - last_touch > kBored_s {\n    mood = kBored;\n    caption = \"Bored...\";\n  } else {\n    mood = kHappy;\n    caption = \"Mining at \" + fmt.si(hs, 3) + \"H/s\";\n  }\n\n  blink = every(6);\n  bob = every(2) ? 0 : 2;\n  // Look around now and then; bored, look away all the time.\n  let step = math.floor(n / 4);\n  let r = step * 7 - math.floor(step * 7 / 5) * 5;\n  look = r == 1 ? -1 : (r == 3 ? 1 : 0);\n  if mood == kBored { look = every(8) ? 0 : 1; }\n}\n\non tap(x, y) {\n  pets += 1;\n  last_touch = time.now();\n  loved_until = last_touch + 4;\n  mood = kLoved;\n  caption = fmt.num(pets, 0, 0) + (pets == 1 ? \" pet so far\" : \" pets so far\");\n  hint = \"\";\n  led.notify(lights.pet);\n}\n\n// One eye. Open eyes are a disc with a pupil that looks around.\nfn eye(cx: num, cy: num) {\n  if mood == kLoved {\n    draw.arc(cx, cy + 14, 26, 8, 300, 420, theme.ink);   // a happy arch\n    return;\n  }\n  if mood == kAsleep || (blink && mood != kHot) {\n    draw.pill(cx - 28, cy - 4, 56, 8, theme.ink);\n    return;\n  }\n  let big = mood == kExcited || mood == kBlock;\n  let r = big ? 36 : 30;\n  draw.fill_circle(cx, cy, r, theme.ink);\n  draw.fill_circle(cx + look * 9, cy + (mood == kBored ? 8 : 2), big ? 17 : 13, theme.bg);\n  if big { draw.fill_circle(cx + 9, cy - 9, 6, theme.ink); }   // a sparkle\n  if mood == kBored || mood == kHot {\n    // A heavy lid over the top of the eye.\n    draw.fill_round_rect(cx - 34, cy - 36, 68, mood == kHot ? 22 : 30, 0, theme.bg);\n  }\n}\n\non draw {\n  let y = kEyeY + bob;\n  eye(108, y);\n  eye(212, y);\n\n  if mood == kLoved {\n    draw.fill_circle(84, y + 44, 11, theme.down);    // cheeks\n    draw.fill_circle(236, y + 44, 11, theme.down);\n    draw.arc(160, y + 34, 30, 8, 110, 250, theme.ink);\n  } else if mood == kExcited || mood == kBlock {\n    draw.fill_circle(160, y + 66, 18, theme.ink);    // an open mouth\n    draw.fill_round_rect(140, y + 44, 40, 20, 0, theme.bg);\n  } else if mood == kAsleep {\n    draw.stroke_circle(160, y + 64, 7, 4, theme.ink);\n    draw.text(\"z\", 236, y - 34, font.Label14Semi, theme.unit, 0.2, align.center);\n    draw.text(\"z\", 250, y - 50, font.Label14Semi, theme.faint, 0.2, align.center);\n  } else if mood == kHot {\n    draw.pill(138, y + 60, 44, 8, theme.ink);\n    draw.fill_circle(262, y - 30, 7, theme.warn);     // a drop of sweat\n    draw.fill_circle(262, y - 38, 4, theme.warn);\n  } else if mood == kBored {\n    draw.pill(144, y + 60, 32, 8, theme.ink);\n  } else {\n    draw.arc(160, y + 40, 26, 8, 125, 235, theme.ink);\n  }\n\n  draw.text(caption, 160, 236, font.Label14Semi,\n            mood == kBlock || mood == kExcited ? theme.up : (mood == kHot ? theme.warn : theme.ink), 0.2, align.center);\n  draw.text(hint, 160, 256, font.Label12, theme.faint, 0.2, align.center);\n}\n"
+}
