@@ -112,6 +112,8 @@ DEMOS = {
         ("new best share (simulated)", swap("device.best_diff_session", "(n > 3 ? 2400000 : 1200000)"), {"seconds": 10}),
         ("chip at 74 C: too hot", None, {"seconds": 9, "device": {"temp_asic_c": 74}}),
         ("chip at 74 C: too hot", None, {"seconds": 10, "device": {"temp_asic_c": 74}}),
+        ("chip at 12 C: too cold", None, {"seconds": 9, "device": {"temp_asic_c": 12}}),
+        ("chip at 12 C: too cold", None, {"seconds": 10, "device": {"temp_asic_c": 12}}),
         ("3 hours alone (shortened): bored", swap("kBored_s = 10800", "kBored_s = 5"), {"seconds": 11}),
         ("3 hours alone (shortened): bored", swap("kBored_s = 10800", "kBored_s = 5"), {"seconds": 8}),
         ("3 hours alone (shortened): bored", swap("kBored_s = 10800", "kBored_s = 5"), {"seconds": 9}),

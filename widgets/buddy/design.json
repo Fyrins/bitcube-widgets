@@ -3,7 +3,7 @@
     "id": "buddy",
     "name": "Buddy",
     "author": "solo-miner.fr",
-    "version": 4,
+    "version": 5,
     "tick_s": 1,
     "hosts": []
   },
@@ -15,6 +15,14 @@
       "default": 70,
       "min": 40,
       "max": 100
+    },
+    {
+      "key": "cold",
+      "label": "Too cold below (C)",
+      "kind": "num",
+      "default": 25,
+      "min": 0,
+      "max": 60
     },
     {
       "key": "pace",
@@ -214,6 +222,11 @@
             "help": "Chip temperature above which Buddy starts to sweat."
           },
           {
+            "param": "cold",
+            "control": "number",
+            "help": "Chip temperature below which Buddy starts to shiver. 0 turns it off."
+          },
+          {
             "param": "pace",
             "control": "number",
             "help": "Seconds between two frames of the animation. 1 is the liveliest; a higher number is calmer and redraws the screen less often."
@@ -226,7 +239,8 @@
   "preview": {
     "values": {
       "hot": 70,
-      "pace": 1
+      "pace": 1,
+      "cold": 25
     }
   }
 }

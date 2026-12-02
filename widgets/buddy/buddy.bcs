@@ -1,5 +1,6 @@
 // Buddy: a small face that lives on the Bitcube and reacts to what the miner does. It sleeps when
-// the miner stops, cheers at a new best share or a block, sweats when the chip runs hot, gets
+// the miner stops, cheers at a new best share or a block, sweats when the chip runs hot, shivers
+// when it runs cold, gets
 // bored when nobody has touched it for a while, and likes being tapped. It has no mouth: the eyes
 // say it all.
 
@@ -10,6 +11,7 @@ const kLoved = 3;
 const kHot = 4;
 const kBored = 5;
 const kBlock = 6;
+const kCold = 7;
 
 const kBored_s = 10800;   // bored after three hours without a tap or a new best share
 const kEyeY = 138;
@@ -19,6 +21,7 @@ const kEyeR = 220;
 const kPink = 16744360;    // #FF7FA8, cheeks
 const kRed = 14692410;     // #E0303A, tongue
 const kBlue = 4892927;     // #4AA8FF, sweat
+const kIce = 10148095;     // #9AD8FF, snowflakes
 
 var mood: num = 1;
 var t: num = 0;            // ticks, one a second
@@ -86,6 +89,10 @@ on tick {
     mood = kHot;
     caption = "Too hot: " + fmt.num(temp, 0, 0) + " C";
     hint = "Give me some air";
+  } else if temp < param.cold {
+    mood = kCold;
+    caption = "Too cold: " + fmt.num(temp, 0, 0) + " C";
+    hint = "Brr...";
   } else if now < cheer_until {
     mood = kExcited;
     caption = "New best share!";
@@ -127,6 +134,13 @@ fn heart(x: num, y: num, r: num) {
   draw.fill_circle(x - r * 0.9, y, r, kPink);
   draw.fill_circle(x + r * 0.9, y, r, kPink);
   draw.triangle(x - r * 1.85, y + r * 0.35, x + r * 1.85, y + r * 0.35, x, y + r * 2.4, kPink);
+}
+
+// A snowflake: three strokes that cross.
+fn flake(x: num, y: num, r: num) {
+  draw.line(x - r, y, x + r, y, 3, kIce);
+  draw.line(x - r * 0.5, y - r * 0.87, x + r * 0.5, y + r * 0.87, 3, kIce);
+  draw.line(x - r * 0.5, y + r * 0.87, x + r * 0.5, y - r * 0.87, 3, kIce);
 }
 
 // A drop of sweat.
@@ -188,6 +202,10 @@ fn eye(cx: num, cy: num, side: num) {
     // Worn out: the pupils sink and the lids droop on the outside.
     draw.fill_circle(cx, cy + 14, 13, theme.bg);
     lid(cx, cy, r, side, 44, 16);
+  } else if mood == kCold {
+    // Tense: pupils shrunk to a dot, and the lower lids pushed up.
+    draw.fill_circle(cx, cy, 9, theme.bg);
+    draw.fill_round_rect(cx - r - 2, cy + 16, r * 2 + 4, r, 0, theme.bg);
   } else if mood == kExcited {
     draw.fill_circle(cx, cy + 2, bob == 0 ? 22 : 26, theme.bg);
     draw.fill_circle(cx + (bob == 0 ? 11 : -11), cy - 11, 7, theme.ink);   // a sparkle that moves
@@ -205,8 +223,9 @@ on draw {
   else if mood == kExcited { y += bob == 0 ? -8 : 0; }
   else if mood == kAsleep { y += beat == 1 || beat == 2 ? -4 : 0; }
   else { y += bob; }
-  eye(kEyeL, y, -1);
-  eye(kEyeR, y, 1);
+  let sx = mood == kCold ? (bob == 0 ? -5 : 5) : 0;   // cold, it shivers from side to side
+  eye(kEyeL + sx, y, -1);
+  eye(kEyeR + sx, y, 1);
 
   if mood == kLoved {
     draw.fill_circle(72, y + 50, 12, kPink);    // cheeks
@@ -241,6 +260,16 @@ on draw {
     if beat >= 1 { draw.text("z", 250, y - 44, font.Label12, theme.unit, 0.2, align.center); }
     if beat >= 2 { draw.text("z", 260, y - 60, font.Label14Semi, theme.unit, 0.2, align.center); }
     if beat >= 3 { draw.text("Z", 270, y - 78, font.Label14Semi, theme.ink, 0.2, align.center); }
+  } else if mood == kCold {
+    // Shiver marks on each side, and snow that falls.
+    draw.arc(kEyeL, y, bob == 0 ? 54 : 62, 4, 245, 295, theme.unit);
+    draw.arc(kEyeR, y, bob == 0 ? 62 : 54, 4, 65, 115, theme.unit);
+    let d = beat * 9;
+    flake(60, 52 + d, 8);
+    flake(160, 36 + d, 6);
+    flake(252, 58 + d, 9);
+    flake(112, 78 + d, 5);
+    flake(208, 84 + d, 5);
   } else if mood == kHot {
     // Pink cheeks, and sweat that runs.
     draw.fill_circle(66, y + 52, 13, kPink);
@@ -252,6 +281,6 @@ on draw {
   }
 
   draw.text(caption, 160, 236, font.Label14Semi,
-            mood == kBlock || mood == kExcited ? theme.up : (mood == kHot ? theme.warn : theme.ink), 0.2, align.center);
+            mood == kBlock || mood == kExcited ? theme.up : (mood == kHot ? theme.warn : (mood == kCold ? kBlue : theme.ink)), 0.2, align.center);
   draw.text(hint, 160, 256, font.Label12, theme.faint, 0.2, align.center);
 }
