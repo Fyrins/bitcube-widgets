@@ -1,50 +1,50 @@
 # Last solo block
 
-Le dernier bloc Bitcoin trouvé par un mineur solo.
+The latest Bitcoin block found by a solo miner.
 
-![Démonstration de Last solo block](demo.gif)
+![Last solo block demo](demo.gif)
 
-## Ce qu'il affiche
+## What it shows
 
-- La **hauteur du dernier bloc** trouvé sur un pool solo, et depuis combien de temps.
-- Le pool : Solo CK, Public Pool ou Braiins Solo.
-- La récompense du bloc, et le nombre de blocs minés depuis.
+- The **height of the latest block** found on a solo pool, and how long ago.
+- The pool: Solo CK, Public Pool or Braiins Solo.
+- The block's reward, and the blocks mined since.
 
-## Gestes et lumières
+## Gestures and lights
 
-- Aucun geste.
-- **Nouveau bloc solo** : les LED font un tour en doré.
+- No gesture.
+- **New solo block**: the lights run a lap in gold.
 
-## Réglages
+## Settings
 
-- Aucun.
+- None.
 
-## Données utilisées
+## Data it reads
 
-- Trois sources `https://mempool.space/api/v1/mining/pool/<pool>/blocks`, rafraîchies toutes les 15 minutes.
-- `block_height` pour compter les blocs depuis.
+- Three sources, `https://mempool.space/api/v1/mining/pool/<pool>/blocks`, refreshed every 15 minutes.
+- `block_height`, to count the blocks since.
 
-## La démonstration
+## The demo
 
-L'attente de la première réponse, le dernier bloc connu, la page 50 blocs plus tard, puis un nouveau bloc trouvé par Solo CK. Les trois premières images utilisent des réponses réelles de mempool.space du 2 décembre 2026, réduites aux champs lus. **Le nouveau bloc de la dernière image est inventé.**
+Waiting for the first answer, the latest known block, the page 50 blocks later, then a new block found on Solo CK. The first three frames use real mempool.space answers from 2 December 2026, cut down to the fields the widget reads. **The new block in the last frame is made up.**
 
-Pour la refaire : `uv run --with pillow python tools/demos.py solo_blocks`.
+To rebuild it: `uv run --with pillow python tools/demos.py solo_blocks`.
 
-## Limites connues
+## Known limits
 
-- La réponse de Solo CK pèse environ 190 Ko (100 blocs) pour trois valeurs lues. Elle tient sous la limite de 256 Ko du Bitcube, mais c'est lourd : un petit point d'accès dédié serait préférable.
-- Seuls trois pools sont suivis. Un bloc solo trouvé ailleurs n'apparaît pas.
-- Le rendu a été vérifié avec des échantillons, jamais avec un vrai téléchargement depuis un Bitcube.
-- Les LED n'attendent un nouveau bloc qu'une fois les trois pools interrogés ; si l'un ne répond jamais, elles ne se déclenchent pas.
-- Aucun essai sur un vrai Bitcube : tout a été vérifié dans le simulateur de Widget Studio.
+- Solo CK's answer weighs about 190 KB (100 blocks) for three values read. It fits under the Bitcube's 256 KB limit but it is heavy: a small dedicated endpoint would be better.
+- Only three pools are followed. A solo block found elsewhere does not show.
+- Rendering was checked with samples, never with a real download from a Bitcube.
+- The lights only watch for a new block once all three pools have answered; if one never does, they never play.
+- Not yet tried on a real Bitcube: everything was checked in Widget Studio's simulator.
 
-## Fichiers
+## Files
 
-| Fichier | Rôle |
+| File | What it is |
 |---|---|
-| `solo_blocks.bcs` | le script, en Bitcube Script |
-| `design.json` | le reste du design : réglages, sources, lumières |
-| `solo_blocks.widget.json` | le design assemblé, à ouvrir dans [Widget Studio](https://studio.powermining.io) |
-| `solo_blocks.bcw` | le paquet à téléverser sur le Bitcube (Settings, Widgets) |
-| `preview.png` | la page telle que le Bitcube la dessine |
-| `demo.gif` | la démonstration ci-dessus |
+| `solo_blocks.bcs` | the script, in Bitcube Script |
+| `design.json` | the rest of the design: settings, sources, lights |
+| `solo_blocks.widget.json` | the assembled design, to open in [Widget Studio](https://studio.powermining.io) |
+| `solo_blocks.bcw` | the package to upload on the Bitcube (Settings, Widgets) |
+| `preview.png` | the page as the Bitcube draws it |
+| `demo.gif` | the demo above |

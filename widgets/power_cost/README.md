@@ -1,48 +1,48 @@
 # Power cost
 
-Ce que coûte l'électricité du Bitcube, et ce qu'elle achète.
+What the Bitcube's electricity costs, and what it buys.
 
-![Démonstration de Power cost](demo.gif)
+![Power cost demo](demo.gif)
 
-## Ce qu'il affiche
+## What it shows
 
-- Le **coût par jour** au prix du kWh que tu as réglé.
-- La puissance mesurée et la consommation par jour.
-- Le coût par mois (30,44 jours) et par an (365,25 jours).
-- La chance de trouver un bloc aujourd'hui, pour mettre le coût en regard.
+- The **cost per day** at the price per kWh you set.
+- The measured power and the energy used per day.
+- The cost per month (30.44 days) and per year (365.25 days).
+- The odds of a block today, to set against the cost.
 
-## Gestes et lumières
+## Gestures and lights
 
-- Aucun geste. La page suit la puissance du mineur toutes les 30 secondes.
+- No gesture. The page follows the miner's power every 30 seconds.
 
-## Réglages
+## Settings
 
-- **Price per kWh** : ton prix du kWh, taxes comprises (0,25 par défaut).
-- **Currency** : le texte affiché après les montants (`EUR` par défaut). Le signe € n'existe pas dans les polices du Bitcube.
+- **Price per kWh**: what you pay for one kWh, taxes included (0.25 by default).
+- **Currency**: the text shown after the amounts (`EUR` by default). The Bitcube's fonts have no euro sign.
 
-## Données utilisées
+## Data it reads
 
-- `power_w`, `hashrate_hs`, `network_difficulty`. Aucune source web.
+- `power_w`, `hashrate_hs`, `network_difficulty`. No web source.
 
-## La démonstration
+## The demo
 
-Trois niveaux de puissance, puis deux réglages de prix différents, puis le mineur à l'arrêt. Chaque image est le vrai widget, rendu avec les valeurs indiquées en légende.
+Three power levels, then two different price settings, then the miner stopped. Each frame is the real widget, rendered with the values in its caption.
 
-Pour la refaire : `uv run --with pillow python tools/demos.py power_cost`.
+To rebuild it: `uv run --with pillow python tools/demos.py power_cost`.
 
-## Limites connues
+## Known limits
 
-- Le coût est une projection de la puissance du moment, pas une consommation mesurée dans le temps.
-- La saisie d'un prix décimal dans le formulaire de réglages du Bitcube n'a pas été essayée.
-- Aucun essai sur un vrai Bitcube : tout a été vérifié dans le simulateur de Widget Studio.
+- The cost projects the current power draw; it is not energy metered over time.
+- Typing a decimal price in the Bitcube's settings form has not been tried.
+- Not yet tried on a real Bitcube: everything was checked in Widget Studio's simulator.
 
-## Fichiers
+## Files
 
-| Fichier | Rôle |
+| File | What it is |
 |---|---|
-| `power_cost.bcs` | le script, en Bitcube Script |
-| `design.json` | le reste du design : réglages, sources, lumières |
-| `power_cost.widget.json` | le design assemblé, à ouvrir dans [Widget Studio](https://studio.powermining.io) |
-| `power_cost.bcw` | le paquet à téléverser sur le Bitcube (Settings, Widgets) |
-| `preview.png` | la page telle que le Bitcube la dessine |
-| `demo.gif` | la démonstration ci-dessus |
+| `power_cost.bcs` | the script, in Bitcube Script |
+| `design.json` | the rest of the design: settings, sources, lights |
+| `power_cost.widget.json` | the assembled design, to open in [Widget Studio](https://studio.powermining.io) |
+| `power_cost.bcw` | the package to upload on the Bitcube (Settings, Widgets) |
+| `preview.png` | the page as the Bitcube draws it |
+| `demo.gif` | the demo above |

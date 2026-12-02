@@ -1,47 +1,47 @@
 # Halving
 
-Combien de blocs avant la prochaine division de la subvention ?
+How many blocks until the subsidy halves again?
 
-![Démonstration de Halving](demo.gif)
+![Halving demo](demo.gif)
 
-## Ce qu'il affiche
+## What it shows
 
-- Le **nombre de blocs restants** avant le prochain halving.
-- Une barre d'avancement de l'ère en cours (210 000 blocs).
-- Le délai estimé à dix minutes par bloc.
-- La subvention après le halving, et la part des 21 millions déjà émise.
+- The **blocks left** before the next halving.
+- A bar for how far the current era (210,000 blocks) has run.
+- The time left at ten minutes a block.
+- The subsidy after the halving, and the share of the 21 million already mined.
 
-## Gestes et lumières
+## Gestures and lights
 
-- Aucun geste. La page se met à jour toutes les minutes.
+- No gesture. The page updates every minute.
 
-## Réglages
+## Settings
 
-- Aucun.
+- None.
 
-## Données utilisées
+## Data it reads
 
-- `block_height`. Aucune source web.
+- `block_height`. No web source.
 
-## La démonstration
+## The demo
 
-Six hauteurs de bloc, de l'état actuel jusqu'au passage du halving à 1 050 000. Chaque image est le vrai widget, rendu avec la hauteur indiquée.
+Six block heights, from today to the halving at 1,050,000 and the block after. Each frame is the real widget, rendered with the height in its caption.
 
-Pour la refaire : `uv run --with pillow python tools/demos.py halving`.
+To rebuild it: `uv run --with pillow python tools/demos.py halving`.
 
-## Limites connues
+## Known limits
 
-- La hauteur vient du travail envoyé par le pool : le widget n'est juste que sur un pool Bitcoin. Sur un pool Bitcoin Cash ou eCash, les chiffres seraient faux.
-- Le délai est une estimation à dix minutes par bloc, pas une date.
-- Aucun essai sur un vrai Bitcube : tout a été vérifié dans le simulateur de Widget Studio.
+- The height comes from the pool's job, so the widget is only right on a Bitcoin pool. On a Bitcoin Cash or eCash pool the figures would be wrong.
+- The time left is an estimate at ten minutes a block, not a date.
+- Not yet tried on a real Bitcube: everything was checked in Widget Studio's simulator.
 
-## Fichiers
+## Files
 
-| Fichier | Rôle |
+| File | What it is |
 |---|---|
-| `halving.bcs` | le script, en Bitcube Script |
-| `design.json` | le reste du design : réglages, sources, lumières |
-| `halving.widget.json` | le design assemblé, à ouvrir dans [Widget Studio](https://studio.powermining.io) |
-| `halving.bcw` | le paquet à téléverser sur le Bitcube (Settings, Widgets) |
-| `preview.png` | la page telle que le Bitcube la dessine |
-| `demo.gif` | la démonstration ci-dessus |
+| `halving.bcs` | the script, in Bitcube Script |
+| `design.json` | the rest of the design: settings, sources, lights |
+| `halving.widget.json` | the assembled design, to open in [Widget Studio](https://studio.powermining.io) |
+| `halving.bcw` | the package to upload on the Bitcube (Settings, Widgets) |
+| `preview.png` | the page as the Bitcube draws it |
+| `demo.gif` | the demo above |

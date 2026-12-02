@@ -1,49 +1,49 @@
 # Almost
 
-À quelle distance d'un bloc ton meilleur share est-il passé ?
+How close did your best share come to a block?
 
-![Démonstration de Almost](demo.gif)
+![Almost demo](demo.gif)
 
-## Ce qu'il affiche
+## What it shows
 
-- Le **nombre de bits de difficulté manquants** pour que ton meilleur share soit un bloc.
-- Le même écart en clair : « a block is 1,396x harder ».
-- Le share et la difficulté du réseau : « 91.0G of 127T ».
-- Une jauge qui couvre les 24 derniers bits : pleine à un bloc, vide à 24 bits ou plus. Chaque bit gagné la déplace de 11°.
+- The **bits of difficulty still missing** for your best share to be a block.
+- The same gap in plain words: "a block is 1,396x harder".
+- The share against the network difficulty: "91.0G of 127T".
+- A dial over the last 24 bits: full at a block, empty at 24 bits short or more. Each bit gained moves it 11 degrees.
 
-## Gestes et lumières
+## Gestures and lights
 
-- **Tap** : bascule entre le meilleur share à vie et celui de la session.
-- **Record à vie battu** : les quatre LED pulsent en orange et le titre devient « New record! » pendant une minute.
+- **Tap**: switches between the best share ever and this session's.
+- **All-time best beaten**: the four corner lights pulse orange and the title reads "New record!" for a minute.
 
-## Réglages
+## Settings
 
-- Aucun.
+- None.
 
-## Données utilisées
+## Data it reads
 
-- `best_diff_lifetime`, `best_diff_session`, `network_difficulty`, `blocks_found`. Aucune source web.
+- `best_diff_lifetime`, `best_diff_session`, `network_difficulty`, `blocks_found`. No web source.
 
-## La démonstration
+## The demo
 
-Une session simulée de dix minutes, en vue session : le meilleur share grimpe toutes les 40 secondes, la jauge avance, puis la session dépasse le record à vie. **Les valeurs de share sont fictives** : le simulateur garde les valeurs du mineur fixes, donc `tools/demos.py` remplace les deux lectures du meilleur share par une session simulée. Le reste du script est celui du widget.
+A simulated ten-minute session, in the session view: the best share climbs every 40 seconds, the dial moves, then the session passes the all-time best. **The share values are made up**: the simulator keeps the miner's values fixed, so `tools/demos.py` replaces the two best-share reads with a simulated session. The rest of the script is the widget's own.
 
-Pour la refaire : `uv run --with pillow python tools/demos.py almost`.
+To rebuild it: `uv run --with pillow python tools/demos.py almost`.
 
-## Limites connues
+## Known limits
 
-- La jauge ne mesure pas une progression : le minage n'a pas de mémoire, avoir frôlé un bloc ne rapproche pas du suivant.
-- Elle recule quand la difficulté du réseau monte.
-- La détection de record n'a tourné que sur des valeurs simulées. Elle exige que le record à vie égale le meilleur de la session, pour ne pas clignoter quand la valeur enregistrée se charge au démarrage.
-- Aucun essai sur un vrai Bitcube : tout a été vérifié dans le simulateur de Widget Studio.
+- The dial is not a progress bar: mining has no memory, and a near miss does not bring the next block closer.
+- It moves back when the network difficulty rises.
+- Record detection has only run on simulated values. It requires the lifetime best to equal the session's best, so that a stored value loading at start does not flash the lights.
+- Not yet tried on a real Bitcube: everything was checked in Widget Studio's simulator.
 
-## Fichiers
+## Files
 
-| Fichier | Rôle |
+| File | What it is |
 |---|---|
-| `almost.bcs` | le script, en Bitcube Script |
-| `design.json` | le reste du design : réglages, sources, lumières |
-| `almost.widget.json` | le design assemblé, à ouvrir dans [Widget Studio](https://studio.powermining.io) |
-| `almost.bcw` | le paquet à téléverser sur le Bitcube (Settings, Widgets) |
-| `preview.png` | la page telle que le Bitcube la dessine |
-| `demo.gif` | la démonstration ci-dessus |
+| `almost.bcs` | the script, in Bitcube Script |
+| `design.json` | the rest of the design: settings, sources, lights |
+| `almost.widget.json` | the assembled design, to open in [Widget Studio](https://studio.powermining.io) |
+| `almost.bcw` | the package to upload on the Bitcube (Settings, Widgets) |
+| `preview.png` | the page as the Bitcube draws it |
+| `demo.gif` | the demo above |

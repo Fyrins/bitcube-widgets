@@ -1,52 +1,53 @@
 # Luck
 
-Ta session a-t-elle plus de chance que la moyenne ?
+Is this session luckier than most?
 
-![Démonstration de Luck](demo.gif)
+![Luck demo](demo.gif)
 
-## Ce qu'il affiche
+## What it shows
 
-- La **part des sessions de même durée qui font moins bien** que la tienne, de 0 à 99 %.
-- Une barre avec la médiane marquée au milieu : verte au-dessus, rouge en dessous.
-- Ton meilleur share de la session, et le meilleur share typique à ce stade pour ton hashrate.
+- The **share of sessions of the same length that do worse** than yours, from 0 to 99%.
+- A bar with the median marked at its middle: green above it, red below.
+- Your best share this session, and the typical best share by now at your hashrate.
 
-## Gestes et lumières
+## Gestures and lights
 
-- Aucun geste. La page se met à jour toutes les 30 secondes.
+- No gesture. The page updates every 30 seconds.
 
-## Réglages
+## Settings
 
-- Aucun.
+- None.
 
-## Données utilisées
+## Data it reads
 
-- `hashrate_hs`, `uptime_s`, `best_diff_session`. Aucune source web.
+- `hashrate_hs`, `uptime_s`, `best_diff_session`. No web source.
 
-## Le calcul
+## The maths
 
-Après `n` hashs, la probabilité que le meilleur share reste sous une difficulté `d` vaut `exp(-n / (d × 2^32))`. Le meilleur share médian est donc `n / (2^32 × ln 2)`, et une session `k` fois meilleure que la médiane fait mieux que `2^(-1/k)` des sessions.
+After `n` hashes, the best share stays below a difficulty `d` with probability `exp(-n / (d x 2^32))`. The median best share is therefore `n / (2^32 x ln 2)`, and a session `k` times better than the median beats `2^(-1/k)` of all sessions.
 
-Exemple : 612 GH/s pendant 24 heures donnent un meilleur share typique de 17,8 M. Avec 420 M, la session fait mieux que 97 % des sessions.
-## La démonstration
+Example: 612 GH/s for 24 hours gives a typical best share of 17.8M. With 420M, the session beats 97% of sessions.
 
-Une journée de minage en six étapes : la chance retombe quand le temps passe sans meilleur share, puis remonte d'un coup avec un gros share. Chaque image est le vrai widget, rendu avec la durée et le share indiqués.
+## The demo
 
-Pour la refaire : `uv run --with pillow python tools/demos.py luck`.
+A day of mining in six steps: luck drops as time passes without a better share, then jumps with a big one. Each frame is the real widget, rendered with the uptime and share in its caption.
 
-## Limites connues
+To rebuild it: `uv run --with pillow python tools/demos.py luck`.
 
-- Le calcul prend le hashrate du moment pour toute la session. Après un changement de mode de minage, le résultat est faussé jusqu'au prochain redémarrage.
-- Il suppose que « session » veut dire « depuis le démarrage », ce que la documentation ne précise pas.
-- La chance passée ne dit rien de la suite.
-- Aucun essai sur un vrai Bitcube : tout a été vérifié dans le simulateur de Widget Studio.
+## Known limits
 
-## Fichiers
+- The maths uses the current hashrate for the whole session. After a change of mining mode the result is off until the next restart.
+- It assumes "session" means "since the Bitcube started", which the documentation does not state.
+- Past luck says nothing about what comes next.
+- Not yet tried on a real Bitcube: everything was checked in Widget Studio's simulator.
 
-| Fichier | Rôle |
+## Files
+
+| File | What it is |
 |---|---|
-| `luck.bcs` | le script, en Bitcube Script |
-| `design.json` | le reste du design : réglages, sources, lumières |
-| `luck.widget.json` | le design assemblé, à ouvrir dans [Widget Studio](https://studio.powermining.io) |
-| `luck.bcw` | le paquet à téléverser sur le Bitcube (Settings, Widgets) |
-| `preview.png` | la page telle que le Bitcube la dessine |
-| `demo.gif` | la démonstration ci-dessus |
+| `luck.bcs` | the script, in Bitcube Script |
+| `design.json` | the rest of the design: settings, sources, lights |
+| `luck.widget.json` | the assembled design, to open in [Widget Studio](https://studio.powermining.io) |
+| `luck.bcw` | the package to upload on the Bitcube (Settings, Widgets) |
+| `preview.png` | the page as the Bitcube draws it |
+| `demo.gif` | the demo above |

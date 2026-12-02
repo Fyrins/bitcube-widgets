@@ -1,38 +1,38 @@
-# Widgets Bitcube
+# Bitcube widgets
 
-Des widgets pour le [Bitcube](https://powermining.io) de Power Mining, le mineur Bitcoin de bureau à écran rond. Chaque widget dessine une page de son carrousel.
+Widgets for the Power Mining [Bitcube](https://powermining.io), the desktop Bitcoin miner with a round screen. Each widget draws one page of its carousel.
 
-| Widget | En une phrase | Aperçu |
+| Widget | In one line | Preview |
 |---|---|---|
-| [Almost](widgets/almost/) | À quelle distance d'un bloc ton meilleur share est-il passé ? | ![Almost](widgets/almost/preview.png) |
-| [Power cost](widgets/power_cost/) | Ce que coûte l'électricité du Bitcube, et ce qu'elle achète. | ![Power cost](widgets/power_cost/preview.png) |
-| [Luck](widgets/luck/) | Ta session a-t-elle plus de chance que la moyenne ? | ![Luck](widgets/luck/preview.png) |
-| [Halving](widgets/halving/) | Combien de blocs avant la prochaine division de la subvention ? | ![Halving](widgets/halving/preview.png) |
-| [Pomodoro](widgets/pomodoro/) | Un minuteur de concentration sur le bureau, pendant que le cube mine. | ![Pomodoro](widgets/pomodoro/preview.png) |
-| [Last solo block](widgets/solo_blocks/) | Le dernier bloc Bitcoin trouvé par un mineur solo. | ![Last solo block](widgets/solo_blocks/preview.png) |
+| [Almost](widgets/almost/) | How close did your best share come to a block? | ![Almost](widgets/almost/preview.png) |
+| [Power cost](widgets/power_cost/) | What the Bitcube's electricity costs, and what it buys. | ![Power cost](widgets/power_cost/preview.png) |
+| [Luck](widgets/luck/) | Is this session luckier than most? | ![Luck](widgets/luck/preview.png) |
+| [Halving](widgets/halving/) | How many blocks until the subsidy halves again? | ![Halving](widgets/halving/preview.png) |
+| [Pomodoro](widgets/pomodoro/) | A focus timer on your desk while the cube mines. | ![Pomodoro](widgets/pomodoro/preview.png) |
+| [Last solo block](widgets/solo_blocks/) | The latest Bitcoin block found by a solo miner. | ![Last solo block](widgets/solo_blocks/preview.png) |
 
-Chaque dossier contient un README, une démonstration animée et le paquet prêt à installer.
+Each folder holds a README, an animated demo and the package ready to install.
 
-## Installer un widget
+## Install a widget
 
-1. Télécharger le fichier `.bcw` du widget.
-2. Ouvrir le tableau de bord du Bitcube, puis Settings, Widgets.
-3. Téléverser le fichier.
+1. Download the widget's `.bcw` file.
+2. Open the Bitcube's dashboard, then Settings, Widgets.
+3. Upload the file.
 
-## État
+## Status
 
-Tous les widgets passent le vérificateur du firmware de Widget Studio et s'exportent. **Aucun n'a encore tourné sur un vrai Bitcube.** Les limites de chacun sont dans son README.
+Every widget passes the firmware verifier in Widget Studio and exports. **None has run on a real Bitcube yet.** Each README lists its widget's limits.
 
-## Modifier un widget
+## Change a widget
 
-Le script vit dans `widgets/<id>/<id>.bcs`, le reste du design dans `widgets/<id>/design.json`.
+The script lives in `widgets/<id>/<id>.bcs`, the rest of the design in `widgets/<id>/design.json`.
 
 ```bash
-python3 tools/build.py luck                                   # assemble luck.widget.json
-python3 tools/studio.py check  widgets/luck/luck.widget.json  # vérificateur du firmware
-python3 tools/studio.py render widgets/luck/luck.widget.json --png apercu.png
+python3 tools/build.py luck                                   # assembles luck.widget.json
+python3 tools/studio.py check  widgets/luck/luck.widget.json  # the firmware's verifier
+python3 tools/studio.py render widgets/luck/luck.widget.json --png preview.png
 python3 tools/studio.py export widgets/luck/luck.widget.json --dir widgets/luck
-uv run --with pillow python tools/demos.py luck               # refait demo.gif
+uv run --with pillow python tools/demos.py luck               # rebuilds demo.gif
 ```
 
-`tools/studio.py` appelle le serveur MCP de Widget Studio (`https://studio.powermining.io/mcp`). La documentation du format et du langage s'obtient avec `python3 tools/studio.py reference language` (ou `design_file`, `drawing`, `abi`, `examples`).
+`tools/studio.py` calls Widget Studio's MCP server (`https://studio.powermining.io/mcp`). The format and language reference comes from `python3 tools/studio.py reference language` (or `design_file`, `drawing`, `abi`, `examples`).

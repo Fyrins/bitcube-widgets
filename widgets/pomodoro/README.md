@@ -1,51 +1,51 @@
 # Pomodoro
 
-Un minuteur de concentration sur le bureau, pendant que le cube mine.
+A focus timer on your desk while the cube mines.
 
-![Démonstration de Pomodoro](demo.gif)
+![Pomodoro demo](demo.gif)
 
-## Ce qu'il affiche
+## What it shows
 
-- Le **temps restant**, en grand, et un anneau qui se vide.
-- La phase en cours : Focus en vert, Break en orange.
-- Le nombre de phases de concentration terminées.
+- The **time left**, large, and a ring that empties.
+- The current phase: Focus in green, Break in orange.
+- How many focus phases you have finished.
 
-## Gestes et lumières
+## Gestures and lights
 
-- **Tap** : démarre, met en pause, reprend.
-- **En pause, tap sur Reset** : repart de zéro.
-- **Fin du focus** : les LED pulsent en vert et la pause démarre toute seule.
-- **Fin de la pause** : les LED pulsent en orange et le minuteur attend le prochain tap.
+- **Tap**: starts, pauses, resumes.
+- **Paused, tap Reset**: starts over.
+- **End of a focus**: the lights pulse green and the break starts by itself.
+- **End of a break**: the lights pulse orange and the timer waits for the next tap.
 
-## Réglages
+## Settings
 
-- **Focus (minutes)** : 25 par défaut, de 1 à 120.
-- **Break (minutes)** : 5 par défaut, de 1 à 60.
+- **Focus (minutes)**: 25 by default, 1 to 120.
+- **Break (minutes)**: 5 by default, 1 to 60.
 
-## Données utilisées
+## Data it reads
 
-- L'horloge du Bitcube. Aucune valeur de minage, aucune source web.
+- The Bitcube's clock. No mining value, no web source.
 
-## La démonstration
+## The demo
 
-Le minuteur prêt, lancé, à 5 puis 8 minutes, en pause, puis un cycle complet avec les deux durées réglées sur 1 minute. Chaque image est le vrai widget ; seules les durées des trois dernières sont raccourcies.
+The timer ready, started, 5 then 8 minutes in, paused, then a whole cycle with both durations set to 1 minute. Each frame is the real widget; only the durations of the last three are shortened.
 
-Pour la refaire : `uv run --with pillow python tools/demos.py pomodoro`.
+To rebuild it: `uv run --with pillow python tools/demos.py pomodoro`.
 
-## Limites connues
+## Known limits
 
-- La page est redessinée chaque seconde pendant que le minuteur tourne (dessin estimé à 60 ms).
-- Le compteur de phases repart de zéro si le widget est rechargé ou si un réglage change.
-- Le simulateur s'arrête à 500 ticks : un cycle de 25 minutes n'a pas pu être simulé en entier, seulement le cycle d'une minute.
-- Aucun essai sur un vrai Bitcube : tout a été vérifié dans le simulateur de Widget Studio.
+- The page is redrawn every second while the timer runs (a draw is estimated at 60 ms).
+- The count of finished phases restarts when the widget reloads or a setting changes.
+- The simulator stops at 500 ticks, so a full 25-minute cycle could not be simulated, only the one-minute cycle.
+- Not yet tried on a real Bitcube: everything was checked in Widget Studio's simulator.
 
-## Fichiers
+## Files
 
-| Fichier | Rôle |
+| File | What it is |
 |---|---|
-| `pomodoro.bcs` | le script, en Bitcube Script |
-| `design.json` | le reste du design : réglages, sources, lumières |
-| `pomodoro.widget.json` | le design assemblé, à ouvrir dans [Widget Studio](https://studio.powermining.io) |
-| `pomodoro.bcw` | le paquet à téléverser sur le Bitcube (Settings, Widgets) |
-| `preview.png` | la page telle que le Bitcube la dessine |
-| `demo.gif` | la démonstration ci-dessus |
+| `pomodoro.bcs` | the script, in Bitcube Script |
+| `design.json` | the rest of the design: settings, sources, lights |
+| `pomodoro.widget.json` | the assembled design, to open in [Widget Studio](https://studio.powermining.io) |
+| `pomodoro.bcw` | the package to upload on the Bitcube (Settings, Widgets) |
+| `preview.png` | the page as the Bitcube draws it |
+| `demo.gif` | the demo above |

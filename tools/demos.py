@@ -38,42 +38,42 @@ def no_answer(d):
 
 # (légende, transformation du design ou None, arguments de render)
 DEMOS = {
-    "almost": [(f"session simulée : {t} s", almost_session, {"seconds": t, "gestures": [TAP]})
+    "almost": [(f"simulated session: {t} s", almost_session, {"seconds": t, "gestures": [TAP]})
                for t in (5, 85, 165, 245, 325, 405, 445, 485, 525, 565)],
     "power_cost": [
-        ("mode éco : 9 W", None, {"seconds": 35, "device": {"power_w": 9}}),
-        ("mode normal : 14,8 W", None, {"seconds": 35}),
-        ("mode turbo : 22 W", None, {"seconds": 35, "device": {"power_w": 22}}),
-        ("réglage : 0,40 EUR le kWh", settings(price=0.40), {"seconds": 35}),
-        ("réglage : 0,16 USD le kWh", settings(price=0.16, currency="USD"), {"seconds": 35}),
-        ("mineur à l'arrêt", None, {"seconds": 35, "device": {"power_w": 0}}),
+        ("eco mode: 9 W", None, {"seconds": 35, "device": {"power_w": 9}}),
+        ("normal mode: 14.8 W", None, {"seconds": 35}),
+        ("turbo mode: 22 W", None, {"seconds": 35, "device": {"power_w": 22}}),
+        ("setting: 0.40 EUR per kWh", settings(price=0.40), {"seconds": 35}),
+        ("setting: 0.16 USD per kWh", settings(price=0.16, currency="USD"), {"seconds": 35}),
+        ("miner stopped", None, {"seconds": 35, "device": {"power_w": 0}}),
     ],
     "luck": [
-        ("démarrage", None, {"seconds": 35, "device": {"uptime_s": 20, "best_diff_session": 0}}),
-        ("après 10 min", None, {"seconds": 35, "device": {"uptime_s": 600, "best_diff_session": 60000}}),
-        ("après 1 h", None, {"seconds": 35, "device": {"uptime_s": 3600, "best_diff_session": 1200000}}),
-        ("après 6 h, rien de mieux", None, {"seconds": 35, "device": {"uptime_s": 21600, "best_diff_session": 1200000}}),
-        ("après 12 h, un gros share", None, {"seconds": 35, "device": {"uptime_s": 43200, "best_diff_session": 95000000}}),
-        ("après 24 h", None, {"seconds": 35, "device": {"uptime_s": 86400, "best_diff_session": 420000000}}),
+        ("just started", None, {"seconds": 35, "device": {"uptime_s": 20, "best_diff_session": 0}}),
+        ("after 10 min", None, {"seconds": 35, "device": {"uptime_s": 600, "best_diff_session": 60000}}),
+        ("after 1 h", None, {"seconds": 35, "device": {"uptime_s": 3600, "best_diff_session": 1200000}}),
+        ("after 6 h, nothing better", None, {"seconds": 35, "device": {"uptime_s": 21600, "best_diff_session": 1200000}}),
+        ("after 12 h, a big share", None, {"seconds": 35, "device": {"uptime_s": 43200, "best_diff_session": 95000000}}),
+        ("after 24 h", None, {"seconds": 35, "device": {"uptime_s": 86400, "best_diff_session": 420000000}}),
     ],
-    "halving": [(f"bloc {h:,}".replace(",", " "), None, {"seconds": 65, "device": {"block_height": h}})
+    "halving": [(f"block {h:,}", None, {"seconds": 65, "device": {"block_height": h}})
                 for h in (925480, 1000000, 1040000, 1049000, 1049999, 1050000)],
     "pomodoro": [
-        ("prêt", None, {"seconds": 3}),
-        ("un tap : c'est parti", None, {"seconds": 11, "gestures": [TAP]}),
-        ("5 minutes plus tard", None, {"seconds": 301, "gestures": [TAP]}),
+        ("ready", None, {"seconds": 3}),
+        ("a tap: running", None, {"seconds": 11, "gestures": [TAP]}),
+        ("5 minutes later", None, {"seconds": 301, "gestures": [TAP]}),
         # le simulateur s'arrête à 500 ticks : avec un tick par seconde, pas d'image au-delà de 500 s
-        ("8 minutes plus tard", None, {"seconds": 481, "gestures": [TAP]}),
-        ("un tap : pause", None, {"seconds": 20, "gestures": [TAP, TAP]}),
-        ("démo réglée sur 1 min : en cours", settings(focus=1, rest=1), {"seconds": 31, "gestures": [TAP]}),
-        ("fin du focus : la pause démarre", settings(focus=1, rest=1), {"seconds": 71, "gestures": [TAP]}),
-        ("fin de la pause : prêt pour la suite", settings(focus=1, rest=1), {"seconds": 131, "gestures": [TAP]}),
+        ("8 minutes later", None, {"seconds": 481, "gestures": [TAP]}),
+        ("a tap: paused", None, {"seconds": 20, "gestures": [TAP, TAP]}),
+        ("demo set to 1 min: running", settings(focus=1, rest=1), {"seconds": 31, "gestures": [TAP]}),
+        ("focus over: the break starts", settings(focus=1, rest=1), {"seconds": 71, "gestures": [TAP]}),
+        ("break over: ready for the next", settings(focus=1, rest=1), {"seconds": 131, "gestures": [TAP]}),
     ],
     "solo_blocks": [
-        ("en attente de mempool.space", no_answer, {"seconds": 70, "device": {"block_height": 978600}}),
-        ("dernier bloc solo connu", None, {"seconds": 70, "device": {"block_height": 978600}}),
-        ("50 blocs plus tard", None, {"seconds": 70, "device": {"block_height": 978650}}),
-        ("Solo CK trouve un bloc", new_solo_block, {"seconds": 70, "device": {"block_height": 978651}}),
+        ("waiting for mempool.space", no_answer, {"seconds": 70, "device": {"block_height": 978600}}),
+        ("latest known solo block", None, {"seconds": 70, "device": {"block_height": 978600}}),
+        ("50 blocks later", None, {"seconds": 70, "device": {"block_height": 978650}}),
+        ("Solo CK finds a block", new_solo_block, {"seconds": 70, "device": {"block_height": 978651}}),
     ],
 }
 
