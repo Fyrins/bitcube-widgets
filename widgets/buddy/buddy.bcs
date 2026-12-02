@@ -182,9 +182,13 @@ on draw {
     // Red cheeks, the tongue out, and sweat that runs.
     draw.fill_circle(78, y + 40, 13, theme.error);
     draw.fill_circle(242, y + 40, 13, theme.error);
-    draw.pill(134, y + 56, 52, 8, theme.ink);
-    draw.pill(151, y + 60, 18, 28, theme.down);
+    // An open mouth, panting: the tongue hangs out of it and moves.
     let d = bob == 0 ? 0 : 12;
+    draw.fill_circle(160, y + 52, 26, theme.ink);
+    draw.fill_round_rect(130, y + 24, 60, 28, 0, theme.bg);
+    let t = bob == 0 ? 34 : 26;
+    draw.fill_round_rect(147, y + 56, 26, t + 4, 13, theme.down);   // taller than wide: not a pill
+    draw.line(160, y + 66, 160, y + 50 + t, 2, theme.bg);
     drop(52, y - 22 + d);
     drop(266, y - 34 + d);
     drop(276, y + 8 + d);
