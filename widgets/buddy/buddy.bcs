@@ -128,8 +128,10 @@ fn heart(x: num, y: num, r: num) {
 
 // A drop of sweat.
 fn drop(x: num, y: num) {
-  draw.fill_circle(x, y, 6, kBlue);
-  draw.fill_circle(x, y - 7, 3, kBlue);
+  // A teardrop: a disc and a point whose sides leave the disc at a tangent, with a glint.
+  draw.fill_circle(x, y, 7, kBlue);
+  draw.triangle(x - 6.3, y - 3, x + 6.3, y - 3, x, y - 17, kBlue);
+  draw.fill_circle(x - 2.5, y + 1, 2, 16777215);
 }
 
 // One eye; side is -1 for the left eye, 1 for the right. Open eyes are a disc with a pupil that
