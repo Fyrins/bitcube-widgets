@@ -22,6 +22,7 @@ var n: num = 0;            // ticks, for the blink and where the eyes look
 var blink: bool;
 var look: num = 0;         // -1 left, 0 ahead, 1 right
 var look_y: num = 0;       // -1 up, 0 ahead, 1 down
+var beat: num = 0;         // 0 to 3, the step of the sleeping animation
 var bob: num = 0;          // the face breathes: a pixel or two up and down
 var caption: str[40];
 var hint: str[40];
@@ -91,6 +92,7 @@ on tick {
   }
 
   blink = every(6);
+  beat = n - math.floor(n / 4) * 4;
   bob = every(2) ? 0 : 2;
   // Look around now and then; bored, look away all the time.
   let step = math.floor(n / 4);
@@ -142,7 +144,11 @@ fn eye(cx: num, cy: num, side: num) {
     draw.line(cx - b, cy + b, cx + b, cy - b, 6, theme.warn);
     return;
   }
-  if mood == kAsleep || blink {
+  if mood == kAsleep {
+    draw.arc(cx, cy - 22, 30, 7, 135, 225, theme.ink);   // shut and relaxed, a curve
+    return;
+  }
+  if blink {
     draw.pill(cx - 28, cy - 4, 56, 8, theme.ink);
     return;
   }
@@ -184,9 +190,11 @@ on draw {
     draw.fill_circle(160, y + 66, 18, theme.ink);    // an open mouth
     draw.fill_round_rect(140, y + 44, 40, 20, 0, theme.bg);
   } else if mood == kAsleep {
-    draw.stroke_circle(160, y + 64, 7, 4, theme.ink);
-    draw.text("z", 236, y - 34, font.Label14Semi, theme.unit, 0.2, align.center);
-    draw.text("z", 250, y - 50, font.Label14Semi, theme.faint, 0.2, align.center);
+    // Snoring: the mouth breathes in and out, and the z rise one after the other.
+    draw.stroke_circle(160, y + 62, beat == 1 || beat == 2 ? 11 : 6, 4, theme.ink);
+    if beat >= 1 { draw.text("z", 232, y - 26, font.Label12, theme.unit, 0.2, align.center); }
+    if beat >= 2 { draw.text("z", 246, y - 44, font.Label14Semi, theme.unit, 0.2, align.center); }
+    if beat >= 3 { draw.text("Z", 262, y - 64, font.Label14Semi, theme.ink, 0.2, align.center); }
   } else if mood == kHot {
     // Red cheeks, the tongue out, and sweat that runs.
     draw.fill_circle(78, y + 40, 13, kPink);

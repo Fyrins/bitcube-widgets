@@ -94,7 +94,10 @@ DEMOS = {
         ("break over: ready for the next", settings(focus=1, rest=1), {"seconds": 131, "gestures": [TAP]}),
     ],
     "buddy": [
+        ("miner stopped: asleep", None, {"seconds": 11, "device": {"hashrate_hs": 0}}),
+        ("miner stopped: asleep", None, {"seconds": 8, "device": {"hashrate_hs": 0}}),
         ("miner stopped: asleep", None, {"seconds": 9, "device": {"hashrate_hs": 0}}),
+        ("miner stopped: asleep", None, {"seconds": 10, "device": {"hashrate_hs": 0}}),
         ("mining: happy", None, {"seconds": 9}),
         ("it looks down", None, {"seconds": 4}),
         ("it looks up", None, {"seconds": 13}),

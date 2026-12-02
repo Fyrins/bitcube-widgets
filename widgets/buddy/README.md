@@ -10,7 +10,7 @@ A face, and one line saying why it looks that way. By priority:
 
 - **Loved** (4 seconds after a tap): arched eyes, pink cheeks, and the count of pets.
 - **Block found** (10 minutes): pulsing gold stars for eyes, a wide laugh, falling confetti, and it jumps. "WE FOUND A BLOCK!".
-- **Asleep**: the miner is not hashing. Closed eyes and a "z z".
+- **Asleep**: the miner is not hashing. Eyes shut in a curve, a mouth that breathes in and out, and "z z Z" rising one after the other, in four steps.
 - **Too hot**: the chip is above the temperature you set. Eyes squeezed shut, pink cheeks, an open panting mouth with a red tongue, and blue drops of sweat running down.
 - **Excited** (1 minute): the session's best share just improved.
 - **Bored**: nobody has tapped it and no best share has come for three hours. It looks away.
@@ -34,7 +34,7 @@ It blinks every six seconds, looks up, down, left and right in turn, and breathe
 
 ## The demo
 
-Seven moods in fourteen frames; too hot and block found get two frames each, to show them move. The asleep, happy, four looking, blinking, loved and too-hot frames are the real widget, rendered with the values in the caption. **Four frames (best share, the two block frames, bored) use a modified script**, because the simulator keeps the miner's values fixed: the best share and the block are made to change after three seconds, and the three hours of boredom are cut to five seconds.
+Seven moods in seventeen frames; asleep gets four frames, too hot and block found two each, to show them move. The asleep, happy, four looking, blinking, loved and too-hot frames are the real widget, rendered with the values in the caption. **Four frames (best share, the two block frames, bored) use a modified script**, because the simulator keeps the miner's values fixed: the best share and the block are made to change after three seconds, and the three hours of boredom are cut to five seconds.
 
 To rebuild it: `uv run --with pillow python tools/demos.py buddy`.
 
