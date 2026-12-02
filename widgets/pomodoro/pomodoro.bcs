@@ -1,6 +1,7 @@
 // Pomodoro: a focus timer, then a break. A tap starts, pauses and resumes; paused, a tap on
 // Reset starts over. The corner lights say when a focus or a break ends. The time left is
-// worked out from the clock, so a late tick does not make the timer drift.
+// worked out from the clock, so a late tick does not make the timer drift. The page also counts
+// the hashes the Bitcube tried while you focused.
 
 var state: num = 0;       // 0 waiting, 1 running, 2 paused
 var phase: num = 0;       // 0 focus, 1 break
@@ -10,6 +11,9 @@ var total: num;           // seconds the phase lasts
 var clock: str[8];
 var frac: num;            // the ring, 1 to 0: the part of the phase still to run
 var done: num = 0;        // focus phases finished
+var hashes: num = 0;      // hashes tried during the focus phases
+var last_t: num;          // the clock at the last tick of a running focus
+var tally: str[40];
 
 fn two(v: num): str { return (v < 10 ? "0" : "") + fmt.num(v, 0, 0); }
 
@@ -17,6 +21,8 @@ fn show() {
   let s = math.max(0, math.floor(left + 0.5));
   clock = two(math.floor(s / 60)) + ":" + two(s % 60);
   frac = total > 0 ? math.max(0, left / total) : 0;
+  tally = done > 0 ? fmt.num(done, 0, 0) + " done" : "";
+  if done > 0 && hashes > 0 { tally = tally + ", " + fmt.si(hashes, 3) + " hashes"; }
 }
 
 fn begin(p: num) {
@@ -33,7 +39,11 @@ on init {
 
 on tick {
   if state != 1 { return; }
-  left = end_at - time.now();
+  let now = time.now();
+  let hs = device.hashrate_hs;
+  if phase == 0 && hs > 0 && now > last_t { hashes += hs * (now - last_t); }
+  last_t = now;
+  left = end_at - now;
   if left <= 0 {
     if phase == 0 {
       done += 1;
@@ -58,6 +68,7 @@ on tap(x, y) {
     state = 2;
   } else {
     end_at = time.now() + left;
+    last_t = time.now();
     state = 1;
   }
   show();
@@ -76,7 +87,7 @@ on draw {
   if state == 2 {
     draw.pill(124, 224, 72, 24, theme.pill);
     draw.text("Reset", 160, 241, font.Label12Semi, theme.ink, 0.2, align.center);
-  } else if done > 0 {
-    draw.text(fmt.num(done, 0, 0) + " done", 160, 240, font.Label12, theme.faint, 0.2, align.center);
+  } else {
+    draw.text(tally, 160, 240, font.Label12, theme.faint, 0.2, align.center);
   }
 }

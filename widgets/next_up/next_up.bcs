@@ -1,0 +1,97 @@
+// Next up: the next meeting of a calendar the owner links (its private iCal address), with a
+// countdown, and the corner lights a few minutes before it starts and when it does. The Bitcube
+// keeps the soonest four events not yet over; whole-day events are skipped, they need no alarm.
+
+var ev_start: num[4];
+var ev_end: num[4];
+var ev_all_day: num[4];
+var ev_title: str[64][4];
+var ev_place: str[48][4];
+var ev_n: num;
+
+var state: num = 0;       // 0 nothing coming, 1 later, 2 soon (inside the warning), 3 happening now
+var big: bool;            // the hero is a count of minutes, not a time of day
+var hero: str[16];
+var title: str[64];
+var sub: str[64];
+var frac: num;            // the ring while soon, 0 to 1: how much of the warning has run
+var warned: num;          // the start of the event the lights have warned about
+var started: num;         // the start of the event the lights have announced
+
+fn known(x: num): bool { return x >= 0 || x < 0; }
+
+// A local calendar day as one number, to compare days.
+fn dayOf(t: num): num {
+  return time.part(t, timefield.year) * 512 + time.part(t, timefield.month) * 32 + time.part(t, timefield.day);
+}
+
+fn update() {
+  let now = time.now();
+  let k = -1;
+  for i in 0..4 {
+    if k < 0 && i < ev_n && ev_all_day[i] == 0 && ev_end[i] > now { k = i; }
+  }
+  if k < 0 {
+    state = 0;
+    return;
+  }
+  let t = ev_start[k];
+  title = ev_title[k];
+  sub = ev_place[k];
+  frac = 0;
+  if t <= now {
+    state = 3;
+    big = false;
+    hero = time.fmt(t, timestyle.time);
+    if sub == "" { sub = "until " + time.fmt(ev_end[k], timestyle.time); }
+    // Only a meeting that has just started is news: not one found under way at start.
+    if started != t && now - t < 120 { led.notify(lights.now); }
+    started = t;
+    return;
+  }
+  let m = math.floor((t - now + 59) / 60);
+  big = m <= 60;
+  if big {
+    hero = fmt.num(m, 0, 0);
+    if sub == "" { sub = "at " + time.fmt(t, timestyle.time); }
+  } else {
+    hero = time.fmt(t, timestyle.time);
+    if sub == "" { sub = dayOf(t) == dayOf(now) ? "today" : time.fmt(t, timestyle.date_short); }
+  }
+  if m <= param.lead {
+    state = 2;
+    frac = 1 - (t - now) / (param.lead * 60);
+    if warned != t { led.notify(lights.soon); }
+    warned = t;
+  } else {
+    state = 1;
+  }
+}
+
+on data(source) { update(); }
+on tick { update(); }
+
+on draw {
+  draw.stroke_circle(160, 150, 120, 8, state == 3 ? theme.up : theme.pill);
+  if state == 2 && frac > 0 { draw.arc(160, 150, 120, 8, 0, 360 * frac, theme.warn); }
+
+  if state == 0 {
+    draw.text("Next up", 160, 90, font.Label14Semi, theme.ink, 0.2, align.center);
+    draw.text("Nothing coming up", 160, 156, font.Label14Semi, theme.unit, 0.2, align.center);
+    return;
+  }
+  draw.text(state == 3 ? "Now" : (state == 2 ? "Starting soon" : "Next up"), 160, 90, font.Label14Semi,
+            state == 3 ? theme.up : (state == 2 ? theme.warn : theme.ink), 0.2, align.center);
+  if big {
+    // The minutes, with their unit in the label font after them.
+    let wh = draw.text_width(hero, font.Grotesk72, -2);
+    let wa = draw.text_width("min", font.Label14Semi, 0.2) + 8;
+    let x = 160 - (wh + wa) / 2;
+    draw.text(hero, x, 166, font.Grotesk72, theme.ink, -2, align.left);
+    draw.text("min", x + wh + 8, 166, font.Label14Semi, theme.unit, 0.2, align.left);
+  } else {
+    draw.text(hero, 160, 158, font.Grotesk34, theme.ink, -0.5, align.center);
+  }
+  draw.text(draw.fit(title, font.Label14Semi, 0.2, 196), 160, 196, font.Label14Semi, theme.ink, 0.2, align.center);
+  draw.text(draw.fit(sub, font.Label12, 0.2, 176), 160, 216, font.Label12, theme.unit, 0.2, align.center);
+}

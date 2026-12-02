@@ -33,6 +33,19 @@ def new_solo_block(d):
     blocks.insert(0, {"height": 978650, "timestamp": int(time.time()) - 180, "extras": {"reward": 314120000}})
     d["samples"]["ck"] = json.dumps(blocks)
 
+def meeting(minutes_from_now, title, place=""):
+    """Un calendrier avec une journée entière (ignorée par le widget) et une réunion placée par rapport à maintenant."""
+    def change(d):
+        z = lambda t: time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(t))
+        start = time.time() + minutes_from_now * 60
+        day = time.strftime("%Y%m%d", time.gmtime())
+        d["samples"]["cal"] = "\r\n".join([
+            "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//solo-miner.fr//Next up demo//EN",
+            "BEGIN:VEVENT", "UID:allday", f"DTSTART;VALUE=DATE:{day}", "SUMMARY:Bank holiday", "END:VEVENT",
+            "BEGIN:VEVENT", "UID:meeting", f"DTSTART:{z(start)}", f"DTEND:{z(start + 1800)}", f"SUMMARY:{title}",
+            *([f"LOCATION:{place}"] if place else []), "END:VEVENT", "END:VCALENDAR", ""])
+    return change
+
 def no_answer(d):
     d["samples"] = {}
 
@@ -68,6 +81,14 @@ DEMOS = {
         ("demo set to 1 min: running", settings(focus=1, rest=1), {"seconds": 31, "gestures": [TAP]}),
         ("focus over: the break starts", settings(focus=1, rest=1), {"seconds": 71, "gestures": [TAP]}),
         ("break over: ready for the next", settings(focus=1, rest=1), {"seconds": 131, "gestures": [TAP]}),
+    ],
+    "next_up": [
+        ("an empty calendar", None, {"seconds": 35}),
+        ("a meeting in 3 hours", meeting(180, "Design review", "Room 4"), {"seconds": 35}),
+        ("25 minutes to go", meeting(25, "Client call"), {"seconds": 35}),
+        ("8 minutes: the lights warn", meeting(8, "Client call"), {"seconds": 35}),
+        ("2 minutes to go", meeting(2, "Client call"), {"seconds": 35}),
+        ("it starts: the lights again", meeting(-1, "Client call"), {"seconds": 35}),
     ],
     "solo_blocks": [
         ("waiting for mempool.space", no_answer, {"seconds": 70, "device": {"block_height": 978600}}),

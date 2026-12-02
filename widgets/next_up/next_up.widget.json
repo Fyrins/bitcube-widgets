@@ -1,0 +1,208 @@
+{
+  "format": 1,
+  "meta": {
+    "id": "next_up",
+    "name": "Next up",
+    "author": "solo-miner.fr",
+    "version": 1,
+    "tick_s": 30,
+    "hosts": []
+  },
+  "params": [
+    {
+      "key": "feed",
+      "label": "Calendar link",
+      "kind": "secret",
+      "required": true,
+      "cap": 256
+    },
+    {
+      "key": "lead",
+      "label": "Warn me (minutes before)",
+      "kind": "num",
+      "default": 10,
+      "min": 1,
+      "max": 60
+    }
+  ],
+  "sources": [
+    {
+      "id": "cal",
+      "kind": "ical",
+      "url": "{feed}",
+      "refresh_s": 900,
+      "extracts": [
+        {
+          "path": "start",
+          "into": "ev_start",
+          "count": "ev_n"
+        },
+        {
+          "path": "end",
+          "into": "ev_end"
+        },
+        {
+          "path": "all_day",
+          "into": "ev_all_day"
+        },
+        {
+          "path": "summary",
+          "into": "ev_title"
+        },
+        {
+          "path": "location",
+          "into": "ev_place"
+        }
+      ]
+    }
+  ],
+  "assets": [],
+  "lights": [
+    {
+      "id": "soon",
+      "repeat": 4,
+      "keyframes": [
+        {
+          "rgb": [
+            [
+              255,
+              150,
+              0
+            ],
+            [
+              255,
+              150,
+              0
+            ],
+            [
+              255,
+              150,
+              0
+            ],
+            [
+              255,
+              150,
+              0
+            ]
+          ],
+          "hold_ms": 400,
+          "mode": "fade"
+        },
+        {
+          "rgb": [
+            [
+              40,
+              20,
+              0
+            ],
+            [
+              40,
+              20,
+              0
+            ],
+            [
+              40,
+              20,
+              0
+            ],
+            [
+              40,
+              20,
+              0
+            ]
+          ],
+          "hold_ms": 400,
+          "mode": "fade"
+        }
+      ]
+    },
+    {
+      "id": "now",
+      "repeat": 6,
+      "keyframes": [
+        {
+          "rgb": [
+            [
+              0,
+              255,
+              90
+            ],
+            [
+              0,
+              255,
+              90
+            ],
+            [
+              0,
+              255,
+              90
+            ],
+            [
+              0,
+              255,
+              90
+            ]
+          ],
+          "hold_ms": 250,
+          "mode": "fade"
+        },
+        {
+          "rgb": [
+            [
+              0,
+              40,
+              14
+            ],
+            [
+              0,
+              40,
+              14
+            ],
+            [
+              0,
+              40,
+              14
+            ],
+            [
+              0,
+              40,
+              14
+            ]
+          ],
+          "hold_ms": 250,
+          "mode": "fade"
+        }
+      ]
+    }
+  ],
+  "form": {
+    "groups": [
+      {
+        "title": "Calendar",
+        "fields": [
+          {
+            "param": "feed",
+            "control": "secret",
+            "help": "The calendar's private iCal address (it ends in .ics). Google Calendar: the calendar's settings, Secret address in iCal format. Apple and Outlook: publish or share the calendar and copy its link."
+          },
+          {
+            "param": "lead",
+            "control": "number",
+            "help": "How many minutes before a meeting the lights warn you."
+          }
+        ]
+      }
+    ]
+  },
+  "elements": [],
+  "samples": {
+    "cal": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//solo-miner.fr//Next up sample//EN\r\nEND:VCALENDAR\r\n"
+  },
+  "preview": {
+    "values": {
+      "feed": "https://example.com/calendar.ics",
+      "lead": 10
+    }
+  },
+  "script": "// Next up: the next meeting of a calendar the owner links (its private iCal address), with a\n// countdown, and the corner lights a few minutes before it starts and when it does. The Bitcube\n// keeps the soonest four events not yet over; whole-day events are skipped, they need no alarm.\n\nvar ev_start: num[4];\nvar ev_end: num[4];\nvar ev_all_day: num[4];\nvar ev_title: str[64][4];\nvar ev_place: str[48][4];\nvar ev_n: num;\n\nvar state: num = 0;       // 0 nothing coming, 1 later, 2 soon (inside the warning), 3 happening now\nvar big: bool;            // the hero is a count of minutes, not a time of day\nvar hero: str[16];\nvar title: str[64];\nvar sub: str[64];\nvar frac: num;            // the ring while soon, 0 to 1: how much of the warning has run\nvar warned: num;          // the start of the event the lights have warned about\nvar started: num;         // the start of the event the lights have announced\n\nfn known(x: num): bool { return x >= 0 || x < 0; }\n\n// A local calendar day as one number, to compare days.\nfn dayOf(t: num): num {\n  return time.part(t, timefield.year) * 512 + time.part(t, timefield.month) * 32 + time.part(t, timefield.day);\n}\n\nfn update() {\n  let now = time.now();\n  let k = -1;\n  for i in 0..4 {\n    if k < 0 && i < ev_n && ev_all_day[i] == 0 && ev_end[i] > now { k = i; }\n  }\n  if k < 0 {\n    state = 0;\n    return;\n  }\n  let t = ev_start[k];\n  title = ev_title[k];\n  sub = ev_place[k];\n  frac = 0;\n  if t <= now {\n    state = 3;\n    big = false;\n    hero = time.fmt(t, timestyle.time);\n    if sub == \"\" { sub = \"until \" + time.fmt(ev_end[k], timestyle.time); }\n    // Only a meeting that has just started is news: not one found under way at start.\n    if started != t && now - t < 120 { led.notify(lights.now); }\n    started = t;\n    return;\n  }\n  let m = math.floor((t - now + 59) / 60);\n  big = m <= 60;\n  if big {\n    hero = fmt.num(m, 0, 0);\n    if sub == \"\" { sub = \"at \" + time.fmt(t, timestyle.time); }\n  } else {\n    hero = time.fmt(t, timestyle.time);\n    if sub == \"\" { sub = dayOf(t) == dayOf(now) ? \"today\" : time.fmt(t, timestyle.date_short); }\n  }\n  if m <= param.lead {\n    state = 2;\n    frac = 1 - (t - now) / (param.lead * 60);\n    if warned != t { led.notify(lights.soon); }\n    warned = t;\n  } else {\n    state = 1;\n  }\n}\n\non data(source) { update(); }\non tick { update(); }\n\non draw {\n  draw.stroke_circle(160, 150, 120, 8, state == 3 ? theme.up : theme.pill);\n  if state == 2 && frac > 0 { draw.arc(160, 150, 120, 8, 0, 360 * frac, theme.warn); }\n\n  if state == 0 {\n    draw.text(\"Next up\", 160, 90, font.Label14Semi, theme.ink, 0.2, align.center);\n    draw.text(\"Nothing coming up\", 160, 156, font.Label14Semi, theme.unit, 0.2, align.center);\n    return;\n  }\n  draw.text(state == 3 ? \"Now\" : (state == 2 ? \"Starting soon\" : \"Next up\"), 160, 90, font.Label14Semi,\n            state == 3 ? theme.up : (state == 2 ? theme.warn : theme.ink), 0.2, align.center);\n  if big {\n    // The minutes, with their unit in the label font after them.\n    let wh = draw.text_width(hero, font.Grotesk72, -2);\n    let wa = draw.text_width(\"min\", font.Label14Semi, 0.2) + 8;\n    let x = 160 - (wh + wa) / 2;\n    draw.text(hero, x, 166, font.Grotesk72, theme.ink, -2, align.left);\n    draw.text(\"min\", x + wh + 8, 166, font.Label14Semi, theme.unit, 0.2, align.left);\n  } else {\n    draw.text(hero, 160, 158, font.Grotesk34, theme.ink, -0.5, align.center);\n  }\n  draw.text(draw.fit(title, font.Label14Semi, 0.2, 196), 160, 196, font.Label14Semi, theme.ink, 0.2, align.center);\n  draw.text(draw.fit(sub, font.Label12, 0.2, 176), 160, 216, font.Label12, theme.unit, 0.2, align.center);\n}\n"
+}
