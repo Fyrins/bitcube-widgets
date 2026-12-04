@@ -63,17 +63,17 @@ on init { update(); }
 on tick { update(); }
 
 // A grey card of the 2-column grid: its label, a number with its unit after it, and a thin bar
-// under them when frac is 0 to 1. A number too wide for the card drops to smaller digits.
+// under them, in the accent like the firmware's Live stats, when frac is 0 to 1. A number too wide for the card drops to smaller digits.
 fn card(x: num, y: num, label: str, value: str, unit: str, frac: num) {
   draw.fill_round_rect(x, y, 122, 56, 14, theme.card);
   draw.text(label, x + 14, y + 19, font.Label12, theme.unit, 0.2, align.left);
   let wu = unit == "" ? 0 : draw.text_width(unit, font.Label12, 0.2) + 4;
-  let f = draw.text_width(value, font.Grotesk30, -0.5) + wu > 96 ? font.Grotesk24 : font.Grotesk30;
+  let f = draw.text_width(value, font.Grotesk30, -0.5) + wu > 94 ? font.Grotesk24 : font.Grotesk30;
   let w = draw.text(value, x + 14, y + 43, f, theme.ink, -0.5, align.left);
   if wu > 0 { draw.text(unit, x + 14 + w + 4, y + 43, font.Label12, theme.unit, 0.2, align.left); }
   if frac >= 0 {
-    draw.pill(x + 14, y + 49, 94, 3, theme.pill);
-    draw.pill(x + 14, y + 49, math.max(3, 94 * frac), 3, theme.ink);
+    draw.pill(x + 14, y + 49, 94, 2, theme.accent_track);
+    draw.pill(x + 14, y + 49, math.max(2, 94 * frac), 2, theme.accent_mid);
   }
 }
 
@@ -87,6 +87,6 @@ on draw {
 
   card(34, 158, "In about", left_v, left_u, frac);
   card(164, 158, "Supply mined", mined_v, ready ? "%" : "", supply);
-  card(34, 220, "Subsidy now", now_v, ready ? "BTC" : "", -1);
-  card(164, 220, "Subsidy then", then_v, ready ? "BTC" : "", -1);
+  card(34, 220, "Subsidy, BTC", now_v, "", -1);
+  card(164, 220, "After it, BTC", then_v, "", -1);
 }
