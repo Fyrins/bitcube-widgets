@@ -4,7 +4,7 @@
 
 <h1 align="center">Bitcube widgets</h1>
 
-<p align="center">Eight extra pages for the round screen of the Power Mining Bitcube, from mining odds to a focus timer.</p>
+<p align="center">Eight pages you can add to the round screen of the Power Mining Bitcube.</p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Fyrins/bitcube-widgets?label=license&color=green" alt="License: MIT"></a>
@@ -37,7 +37,7 @@ The demos are rendered by Widget Studio's simulator, which runs the firmware's o
 
 ### The pages follow the firmware's own look
 
-One large figure, secondary values in grey cards on a two-column grid, states in small pills, and dials open at the bottom like the hashrate page. Colour is kept for meaning: the mining accent, green for focus or a good session, orange for a break or a warning. A widget sitting between the Bitcube's own pages should not look like an add-on.
+One large figure, secondary values in grey cards on a two-column grid, states in small pills, and dials open at the bottom like the hashrate page. Colour carries meaning only: the mining accent, green for focus or a good session, orange for a break or a warning. When you swipe through the carousel, these pages should be hard to tell apart from the built-in ones.
 
 ### Only two widgets go online
 
