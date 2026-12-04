@@ -68,8 +68,8 @@ fn card(x: num, y: num, label: str, value: str, unit: str, frac: num) {
   draw.fill_round_rect(x, y, 122, 56, 14, theme.card);
   draw.text(label, x + 14, y + 19, font.Label12, theme.unit, 0.2, align.left);
   let wu = unit == "" ? 0 : draw.text_width(unit, font.Label12, 0.2) + 4;
-  let f = draw.text_width(value, font.Grotesk30, -0.5) + wu > 94 ? font.Grotesk24 : font.Grotesk30;
-  let w = draw.text(value, x + 14, y + 43, f, theme.ink, -0.5, align.left);
+  // Grotesk24, not 30: a 30 reaches up into the label's descenders.
+  let w = draw.text(value, x + 14, y + 43, font.Grotesk24, theme.ink, -0.5, align.left);
   if wu > 0 { draw.text(unit, x + 14 + w + 4, y + 43, font.Label12, theme.unit, 0.2, align.left); }
   if frac >= 0 {
     draw.pill(x + 14, y + 49, 94, 2, theme.accent_track);

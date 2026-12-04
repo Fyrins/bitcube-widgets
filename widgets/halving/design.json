@@ -1,4 +1,4 @@
 {
-  "meta": {"id": "halving", "name": "Halving", "author": "solo-miner.fr", "version": 3, "tick_s": 60, "hosts": []},
+  "meta": {"id": "halving", "name": "Halving", "author": "solo-miner.fr", "version": 4, "tick_s": 60, "hosts": []},
   "params": [], "sources": [], "assets": [], "lights": [], "elements": []
 }
