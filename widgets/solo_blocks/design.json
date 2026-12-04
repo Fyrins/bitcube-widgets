@@ -3,7 +3,7 @@
     "id": "solo_blocks",
     "name": "Last solo block",
     "author": "solo-miner.fr",
-    "version": 3,
+    "version": 4,
     "tick_s": 60,
     "hosts": [
       "mempool.space"

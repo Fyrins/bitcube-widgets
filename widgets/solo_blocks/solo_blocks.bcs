@@ -67,9 +67,10 @@ fn card(x: num, y: num, label: str, value: str, unit: str) {
   draw.text(label, x + 14, y + 19, font.Label12, theme.unit, 0.2, align.left);
   // A number too wide for the card drops to smaller digits.
   let wu = unit == "" ? 0 : draw.text_width(unit, font.Label12, 0.2) + 4;
-  let f = draw.text_width(value, font.Grotesk30, -0.5) + wu > 94 ? font.Grotesk24 : font.Grotesk30;
-  let w = draw.text(value, x + 14, y + 44, f, theme.ink, -0.5, align.left);
-  if unit != "" { draw.text(unit, x + 18 + w, y + 44, font.Label12, theme.unit, 0.2, align.left); }
+  // Grotesk24 at most: a 30 reaches up into the label's descenders.
+  let f = draw.text_width(value, font.Grotesk24, -0.5) + wu > 94 ? font.Grotesk22 : font.Grotesk24;
+  let w = draw.text(value, x + 14, y + 43, f, theme.ink, -0.5, align.left);
+  if unit != "" { draw.text(unit, x + 18 + w, y + 43, font.Label12, theme.unit, 0.2, align.left); }
 }
 
 on draw {
