@@ -71,27 +71,38 @@ fn update() {
 on data(source) { update(); }
 on tick { update(); }
 
+// A pill centred on the page, with its word.
+fn chip(word: str, y: num, fill: num, ink: num) {
+  let w = draw.text_width(word, font.Label12Semi, 0.2) + 32;
+  draw.fill_round_rect(160 - w / 2, y, w, 24, 12, fill);
+  draw.text(word, 160, y + 16, font.Label12Semi, ink, 0.2, align.center);
+}
+
 on draw {
-  draw.stroke_circle(160, 150, 120, 8, state == 3 ? theme.up : theme.pill);
-  if state == 2 && frac > 0 { draw.arc(160, 150, 120, 8, 0, 360 * frac, theme.warn); }
+  // A dial of 270 degrees, open at the bottom: it fills while the meeting is soon, and is full
+  // while it runs.
+  draw.arc(160, 160, 124, 8, 225, 495, theme.pill);
+  if state == 3 { draw.arc(160, 160, 124, 8, 225, 495, theme.ink); }
+  if state == 2 && frac > 0 { draw.arc(160, 160, 124, 8, 225, 225 + 270 * frac, theme.ink); }
 
   if state == 0 {
-    draw.text("Next up", 160, 90, font.Label14Semi, theme.ink, 0.2, align.center);
-    draw.text("Nothing coming up", 160, 156, font.Label14Semi, theme.unit, 0.2, align.center);
+    draw.text("Next up", 160, 100, font.Label14Semi, theme.ink, 0.2, align.center);
+    draw.text("Nothing coming up", 160, 166, font.Label14Semi, theme.unit, 0.2, align.center);
     return;
   }
-  draw.text(state == 3 ? "Now" : (state == 2 ? "Starting soon" : "Next up"), 160, 90, font.Label14Semi,
-            state == 3 ? theme.up : (state == 2 ? theme.warn : theme.ink), 0.2, align.center);
+  if state == 3 { chip("Now", 82, theme.up_bg, theme.up); }
+  else if state == 2 { chip("Starting soon", 82, theme.pill, theme.warn); }
+  else { draw.text("Next up", 160, 100, font.Label14Semi, theme.ink, 0.2, align.center); }
   if big {
     // The minutes, with their unit in the label font after them.
     let wh = draw.text_width(hero, font.Grotesk72, -2);
-    let wa = draw.text_width("min", font.Label14Semi, 0.2) + 8;
+    let wa = draw.text_width("min", font.Label12, 0.2) + 8;
     let x = 160 - (wh + wa) / 2;
-    draw.text(hero, x, 166, font.Grotesk72, theme.ink, -2, align.left);
-    draw.text("min", x + wh + 8, 166, font.Label14Semi, theme.unit, 0.2, align.left);
+    draw.text(hero, x, 172, font.Grotesk72, theme.ink, -2, align.left);
+    draw.text("min", x + wh + 8, 172, font.Label12, theme.unit, 0.2, align.left);
   } else {
-    draw.text(hero, 160, 158, font.Grotesk34, theme.ink, -0.5, align.center);
+    draw.text(hero, 160, 164, font.Grotesk34, theme.ink, -0.5, align.center);
   }
-  draw.text(draw.fit(title, font.Label14Semi, 0.2, 196), 160, 196, font.Label14Semi, theme.ink, 0.2, align.center);
-  draw.text(draw.fit(sub, font.Label12, 0.2, 176), 160, 216, font.Label12, theme.unit, 0.2, align.center);
+  draw.text(draw.fit(title, font.Label14Semi, 0.2, 196), 160, 204, font.Label14Semi, theme.ink, 0.2, align.center);
+  draw.text(draw.fit(sub, font.Label12, 0.2, 176), 160, 224, font.Label12, theme.unit, 0.2, align.center);
 }

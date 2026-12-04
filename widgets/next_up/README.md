@@ -8,7 +8,7 @@ Your next meeting, with a countdown and a light before it starts.
 
 - The **next meeting** of the calendar you link: its start time, or the minutes left once it is under an hour away.
 - Its title, and its place if the calendar gives one.
-- A ring that fills in orange during the warning, and turns green while the meeting is on.
+- A dial of 270 degrees, open at the bottom, that fills during the warning and is full while the meeting is on. The state shows in a pill above the time: "Starting soon" in orange, "Now" in green.
 - Whole-day events are skipped: they need no alarm.
 
 ## Gestures and lights
