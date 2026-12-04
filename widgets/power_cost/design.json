@@ -3,7 +3,7 @@
     "id": "power_cost",
     "name": "Power cost",
     "author": "solo-miner.fr",
-    "version": 4,
+    "version": 5,
     "tick_s": 30,
     "hosts": []
   },
