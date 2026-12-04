@@ -38,3 +38,7 @@ uv run --with pillow python tools/demos.py luck               # rebuilds demo.gi
 ```
 
 `tools/studio.py` calls Widget Studio's MCP server (`https://studio.powermining.io/mcp`). The format and language reference comes from `python3 tools/studio.py reference language` (or `design_file`, `drawing`, `abi`, `examples`).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
