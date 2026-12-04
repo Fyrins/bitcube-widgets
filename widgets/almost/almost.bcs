@@ -6,7 +6,6 @@ var view: num = 0;        // 0 the best share ever, 1 this session's
 var ready: bool;
 var hero: str[8];         // the bits missing
 var caption: str[32];
-var harder: str[48];
 var versus: str[40];
 var frac: num;            // the dial, 0 to 1: full at a block, empty kDialBits short of one
 var last_best: num;       // the best ever at the last tick, to see a record
@@ -26,7 +25,6 @@ fn update() {
   if !ready {
     hero = "--";
     caption = "waiting for a share";
-    harder = "";
     versus = "";
     frac = 0;
     return;
@@ -34,7 +32,6 @@ fn update() {
   if best >= net || device.blocks_found > 0 {
     hero = "0";
     caption = "bits short: a block!";
-    harder = "This Bitcube found a block";
     versus = fmt.si(best, 3) + " of " + fmt.si(net, 3);
     frac = 1;
     return;
@@ -43,7 +40,6 @@ fn update() {
   let bits = math.ln(ratio) / kLn2;
   hero = fmt.num(bits, 1, 0);
   caption = "bits short of a block";
-  harder = "a block is " + (ratio >= 1000000 ? fmt.si(ratio, 3) : fmt.num(ratio, 0, fmtflag.grouping)) + "x harder";
   versus = fmt.si(best, 3) + " of " + fmt.si(net, 3);
   frac = math.max(0, 1 - bits / kDialBits);
 }
@@ -63,24 +59,49 @@ on tick {
   update();
 }
 
+// A tap on a side of the switch picks that view; a tap anywhere else swaps them.
 on tap(x, y) {
-  view = 1 - view;
+  if y >= 226 && y <= 266 && x >= 96 && x <= 224 { view = x < 160 ? 0 : 1; } else { view = 1 - view; }
   update();
 }
 
 on draw {
-  // The dial: open at the bottom, filled as far as the best share got.
-  draw.arc(160, 160, 132, 10, 225, 495, theme.accent_track);
-  if frac > 0 { draw.arc(160, 160, 132, 10, 225, 225 + 270 * frac, theme.accent_mid); }
-
-  draw.text(record_ticks > 0 ? "New record!" : (view == 0 ? "Best share ever" : "Best share this session"),
-            160, 84, font.Label14Semi, record_ticks > 0 ? theme.up : theme.ink, 0.2, align.center);
-  draw.text(hero, 160, 150, font.Grotesk56, theme.ink, -1, align.center);
-  draw.text(caption, 160, 174, font.Label13, theme.unit, 0.2, align.center);
-  draw.text(harder, 160, 194, font.Label12, theme.unit, 0.2, align.center);
-  if ready {
-    draw.fill_round_rect(88, 208, 144, 28, 14, theme.card);
-    draw.text(versus, 160, 227, font.Label13Semi, theme.ink, 0.2, align.center);
+  // The dial: 270 degrees open at the bottom, in the mining accent as far as the best share got,
+  // in up to 5 steps that blend from the accent's start to its end.
+  // The track only where the accent is not: arcs are the dearest calls to draw.
+  if frac < 1 { draw.arc(160, 160, 128, 10, 225 + 270 * frac, 495, theme.accent_track); }
+  if frac > 0 {
+    let n = math.max(1, math.floor(5 * frac + 0.999));
+    for k in 0..n {
+      let a = 225 + 270 * frac * k / n;
+      draw.arc(160, 160, 128, 10, a, 225 + 270 * frac * (k + 1) / n,
+               draw.mix(theme.accent_start, theme.accent_end, frac * (k + 0.5) / n));
+    }
   }
-  draw.text(view == 0 ? "Tap for this session" : "Tap for the best ever", 160, 256, font.Label11, theme.faint, 0.2, align.center);
+  // A graduation every 2 bits outside the dial, lit up to the best share.
+  for k in 0..13 {
+    let a = 225 + 270 * k / 12;
+    let lit = frac > 0 && k / 12 <= frac;
+    let s = math.sin(a);
+    let c = math.cos(a);
+    draw.line(160 + 141 * s, 160 - 141 * c, 160 + 148 * s, 160 - 148 * c, 2,
+              lit ? draw.mix(theme.accent_start, theme.accent_end, k / 12) : theme.tick);
+  }
+
+  // A record is news: it takes the title's place, in a green pill.
+  if record_ticks > 0 {
+    draw.fill_round_rect(110, 82, 100, 24, 12, theme.up_bg);
+    draw.text("New record!", 160, 98, font.Label12Semi, theme.up, 0.2, align.center);
+  } else {
+    draw.text(view == 0 ? "Best share ever" : "Best share this session", 160, 98, font.Label14Semi, theme.ink, 0.2, align.center);
+  }
+  draw.text(hero, 160, 166, font.Grotesk72, theme.ink, -2, align.center);
+  draw.text(caption, 160, 188, font.Label12, theme.unit, 0.2, align.center);
+  draw.text(versus, 160, 208, font.Label12, theme.faint, 0.2, align.center);
+
+  // The switch between the two views, as the Bitcube's own Quiet / Turbo one.
+  draw.pill(98, 228, 124, 30, theme.pill);
+  draw.pill(view == 0 ? 101 : 161, 231, 58, 24, theme.thumb);
+  draw.text("Ever", 130, 248, font.Label12Semi, view == 0 ? theme.ink : theme.label_off, 0.2, align.center);
+  draw.text("Session", 190, 248, font.Label12Semi, view == 1 ? theme.ink : theme.label_off, 0.2, align.center);
 }

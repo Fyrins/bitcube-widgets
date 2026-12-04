@@ -6,8 +6,8 @@ A focus timer on your desk while the cube mines.
 
 ## What it shows
 
-- The **time left**, large, and a ring that empties.
-- The current phase: Focus in green, Break in orange.
+- The **time left**, large, and a dial of 270 degrees, open at the bottom, that empties.
+- The current phase in a pill: Focus in green, Break in orange, Paused in grey.
 - How many focus phases you have finished, and **how many hashes the Bitcube tried while you focused** ("1 done, 36.7T hashes").
 
 ## Gestures and lights

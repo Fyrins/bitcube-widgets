@@ -9,7 +9,7 @@ var end_at: num;          // the clock's seconds when the running phase ends
 var left: num;            // seconds left in the phase
 var total: num;           // seconds the phase lasts
 var clock: str[8];
-var frac: num;            // the ring, 1 to 0: the part of the phase still to run
+var frac: num;            // the dial, 1 to 0: the part of the phase still to run
 var done: num = 0;        // focus phases finished
 var hashes: num = 0;      // hashes tried during the focus phases
 var last_t: num;          // the clock at the last tick of a running focus
@@ -74,20 +74,29 @@ on tap(x, y) {
   show();
 }
 
-on draw {
-  let colour = phase == 0 ? theme.up : theme.warn;
-  draw.stroke_circle(160, 150, 120, 8, theme.pill);
-  if frac > 0 { draw.arc(160, 150, 120, 8, 0, 360 * frac, colour); }
+// A pill centred on the page, with its word.
+fn chip(word: str, y: num, fill: num, ink: num) {
+  let w = draw.text_width(word, font.Label12Semi, 0.2) + 32;
+  draw.fill_round_rect(160 - w / 2, y, w, 24, 12, fill);
+  draw.text(word, 160, y + 16, font.Label12Semi, ink, 0.2, align.center);
+}
 
-  draw.text(state == 2 ? "Paused" : (phase == 0 ? "Focus" : "Break"), 160, 90, font.Label14Semi,
-            state == 2 ? theme.unit : colour, 0.2, align.center);
-  draw.text(clock, 160, 170, font.Grotesk72, theme.ink, -2, align.center);
+on draw {
+  // A dial of 270 degrees, open at the bottom, that empties as the phase runs.
+  draw.arc(160, 160, 124, 8, 225, 495, theme.pill);
+  if frac > 0 { draw.arc(160, 160, 124, 8, 225, 225 + 270 * frac, theme.ink); }
+
+  // The phase in a pill: the only colour on the page.
+  if state == 2 { chip("Paused", 82, theme.pill, theme.unit); }
+  else if phase == 0 { chip("Focus", 82, theme.up_bg, theme.up); }
+  else { chip("Break", 82, theme.pill, theme.warn); }
+  draw.text(clock, 160, 172, font.Grotesk72, theme.ink, -2, align.center);
   draw.text(state == 1 ? "Tap to pause" : (state == 2 ? "Tap to resume" : "Tap to start"),
-            160, 196, font.Label13, theme.unit, 0.2, align.center);
+            160, 196, font.Label12, theme.unit, 0.2, align.center);
   if state == 2 {
-    draw.pill(124, 224, 72, 24, theme.pill);
-    draw.text("Reset", 160, 241, font.Label12Semi, theme.ink, 0.2, align.center);
+    draw.pill(124, 222, 72, 24, theme.pill);
+    draw.text("Reset", 160, 239, font.Label12Semi, theme.ink, 0.2, align.center);
   } else {
-    draw.text(tally, 160, 240, font.Label12, theme.faint, 0.2, align.center);
+    draw.text(tally, 160, 238, font.Label12, theme.faint, 0.2, align.center);
   }
 }

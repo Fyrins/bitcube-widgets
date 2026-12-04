@@ -5,14 +5,26 @@
 var ready: bool;
 var subtitle: str[32];
 var hero: str[16];
-var frac: num;            // the bar, 0 to 1: how far this subsidy era has run
-var value1: str[24];
-var value2: str[24];
-var value3: str[24];
+var frac: num;            // how far this subsidy era has run, 0 to 1
+var supply: num;          // the share of the 21 million mined, 0 to 1
+var left_v: str[16];      // the time left: a number, then its unit
+var left_u: str[8];
+var now_v: str[16];       // the subsidy now and after the halving, in BTC
+var then_v: str[16];
+var mined_v: str[16];
 
 const kEra = 210000;      // blocks between halvings
+const kDay = 86400;
 
 fn known(x: num): bool { return x >= 0 || x < 0; }
+
+// A wait as one number and its unit, as the big digits can only write numbers: "2.4" "years".
+fn wait(s: num) {
+  if s >= 365.25 * kDay { left_v = fmt.num(s / (365.25 * kDay), 1, 0); left_u = "years"; }
+  else if s >= 2 * kDay { left_v = fmt.num(math.floor(s / kDay), 0, 0); left_u = "days"; }
+  else if s >= 7200 { left_v = fmt.num(math.floor(s / 3600), 0, 0); left_u = "hours"; }
+  else { left_v = fmt.num(math.max(0, math.floor(s / 60)), 0, 0); left_u = "min"; }
+}
 
 fn update() {
   let h = device.block_height;
@@ -20,10 +32,13 @@ fn update() {
   if !ready {
     subtitle = "Waiting for the pool";
     hero = "--";
-    frac = 0;
-    value1 = "--";
-    value2 = "--";
-    value3 = "--";
+    frac = -1;
+    supply = -1;
+    left_v = "--";
+    left_u = "";
+    now_v = "--";
+    then_v = "--";
+    mined_v = "--";
     return;
   }
   let era = math.floor(h / kEra);
@@ -32,37 +47,46 @@ fn update() {
   subtitle = "Block " + fmt.num(h, 0, fmtflag.grouping);
   hero = fmt.num(left, 0, fmtflag.grouping);
   frac = 1 - left / kEra;
-  value1 = fmt.dur(left * 600, durstyle.compact);
+  wait(left * 600);
   // 50 / 2^n needs n - 1 decimals from the first halving on: 25, 12.5, 6.25, 3.125, 1.5625.
-  value2 = fmt.num(subsidy / 2, era, 0) + " BTC";
+  now_v = fmt.num(subsidy, math.max(0, era - 1), 0);
+  then_v = fmt.num(subsidy / 2, era, 0);
   // Mined so far: the whole eras before this one, then blocks 0 to h of this one.
   let mined = 0;
   for i in 0..era { mined += kEra * 50 / math.pow(2, i); }
   mined += (h - era * kEra + 1) * subsidy;
-  value3 = fmt.num(mined / 210000, 2, 0) + "%";
+  supply = mined / 21000000;
+  mined_v = fmt.num(supply * 100, 2, 0);
 }
 
 on init { update(); }
 on tick { update(); }
 
-// Row i of the card (its rows are counted from the top).
-fn row(i: num, label: str, value: str) {
-  let y = 206 + 26 * i;
-  draw.text(label, 56, y, font.Label13, theme.unit, 0.2, align.left);
-  draw.text(value, 264, y, font.Label13Semi, theme.ink, 0.2, align.right);
+// A grey card of the 2-column grid: its label, a number with its unit after it, and a thin bar
+// under them, in the accent like the firmware's Live stats, when frac is 0 to 1. A number too wide for the card drops to smaller digits.
+fn card(x: num, y: num, label: str, value: str, unit: str, frac: num) {
+  draw.fill_round_rect(x, y, 122, 56, 14, theme.card);
+  draw.text(label, x + 14, y + 19, font.Label12, theme.unit, 0.2, align.left);
+  let wu = unit == "" ? 0 : draw.text_width(unit, font.Label12, 0.2) + 4;
+  let f = draw.text_width(value, font.Grotesk30, -0.5) + wu > 94 ? font.Grotesk24 : font.Grotesk30;
+  let w = draw.text(value, x + 14, y + 43, f, theme.ink, -0.5, align.left);
+  if wu > 0 { draw.text(unit, x + 14 + w + 4, y + 43, font.Label12, theme.unit, 0.2, align.left); }
+  if frac >= 0 {
+    draw.pill(x + 14, y + 49, 94, 2, theme.accent_track);
+    draw.pill(x + 14, y + 49, math.max(2, 94 * frac), 2, theme.accent_mid);
+  }
 }
 
 on draw {
   draw.text("Bitcoin halving", 160, 46, font.Label14Semi, theme.ink, 0.2, align.center);
   draw.text(subtitle, 160, 66, font.Label12, theme.unit, 0.2, align.center);
-  draw.text(hero, 160, 124, font.Grotesk56, theme.ink, -2, align.center);
-  draw.text("blocks to go", 160, 146, font.Label13, theme.unit, 0.2, align.center);
+  // The hero in the biggest digits it fits in: six figures need the smaller ones.
+  let big = draw.text_width(hero, font.Grotesk72, -2) <= 240;
+  draw.text(hero, 160, big ? 130 : 126, big ? font.Grotesk72 : font.Grotesk56, theme.ink, big ? -2 : -1, align.center);
+  draw.text("blocks to go", 160, 147, font.Label12, theme.unit, 0.2, align.center);
 
-  draw.pill(60, 158, 200, 8, theme.pill);
-  if ready { draw.pill(60, 158, math.max(8, 200 * frac), 8, theme.ink); }
-
-  draw.fill_round_rect(40, 180, 240, 88, 18, theme.card);
-  row(0, "In about", value1);
-  row(1, "Subsidy then", value2);
-  row(2, "Supply mined", value3);
+  card(34, 158, "In about", left_v, left_u, frac);
+  card(164, 158, "Supply mined", mined_v, ready ? "%" : "", supply);
+  card(34, 220, "Subsidy, BTC", now_v, "", -1);
+  card(164, 220, "After it, BTC", then_v, "", -1);
 }

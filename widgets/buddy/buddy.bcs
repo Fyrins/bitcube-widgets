@@ -102,7 +102,9 @@ on tick {
     caption = "Bored...";
   } else {
     mood = kHappy;
-    caption = "Mining at " + fmt.si(hs, 3) + "H/s";
+    // How long it has been mining, not the hashrate: the Bitcube's own pages show that.
+    let up = device.uptime_s;
+    caption = known(up) && up >= 60 ? "Happy for " + fmt.dur(up, durstyle.compact) : "Happy";
   }
 
   // The animation moves one step every param.pace seconds; between steps nothing changes, so

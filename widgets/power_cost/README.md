@@ -7,10 +7,10 @@ What the Bitcube's electricity costs, and what it buys.
 ## What it shows
 
 - The **cost per day** at the price per kWh you set. With an off-peak price, the day is split between the two prices by your off-peak hours.
-- Which price runs now, in green during off-peak hours: "Off-peak now: 0.20 EUR per kWh".
-- The measured power and the energy used per day.
-- The cost per month (30.44 days) and per year (365.25 days).
-- The odds of a block today, to set against the cost.
+- Which price runs now, in a pill that turns green during off-peak hours: "Off-peak now: 0.20 EUR per kWh".
+- The energy used per day. The power itself is on the Bitcube's own Live stats page, so it is not repeated here.
+- Two cards: the cost per month (30.44 days) and per year (365.25 days).
+- The odds of a block today, to set against the cost, in one line under the cards.
 
 ## Gestures and lights
 

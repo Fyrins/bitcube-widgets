@@ -7,14 +7,14 @@ How close did your best share come to a block?
 ## What it shows
 
 - The **bits of difficulty still missing** for your best share to be a block.
-- The same gap in plain words: "a block is 1,396x harder".
-- The share against the network difficulty: "91.0G of 127T".
-- A dial over the last 24 bits: full at a block, empty at 24 bits short or more. Each bit gained moves it 11 degrees.
+- The share against the network difficulty, in one line: "91.0G of 127T".
+- A dial of 270 degrees, open at the bottom, over the last 24 bits: full at a block, empty at 24 bits short or more. Each bit gained moves it 11 degrees. It is drawn in the mining mode's accent colours, blending from start to end, with a graduation every 2 bits, like the Bitcube's own hashrate dial.
+- A switch at the bottom, like the Bitcube's Quiet / Turbo one: "Ever" or "Session".
 
 ## Gestures and lights
 
-- **Tap**: switches between the best share ever and this session's.
-- **All-time best beaten**: the four corner lights pulse orange and the title reads "New record!" for a minute.
+- **Tap** on a side of the switch: shows that view. A tap anywhere else switches between the best share ever and this session's.
+- **All-time best beaten**: the four corner lights pulse orange and a green "New record!" pill takes the title's place for a minute.
 
 ## Settings
 

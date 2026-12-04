@@ -15,7 +15,7 @@ A pair of eyes, and one line saying why they look that way. Buddy has no mouth: 
 - **Too cold**: the chip is below the temperature you set. Pupils shrunk to a dot, lower lids pushed up, it shivers from side to side under falling snowflakes.
 - **Excited** (1 minute): the session's best share just improved. Wide eyes with a sparkle, a bounce, and lines of surprise.
 - **Bored**: nobody has tapped it and no best share has come for the time you set (three hours by default). Heavy lids, a look to the side, eyes rolled up, then nearly shut.
-- **Happy**: the rest of the time, with the current hashrate. It blinks every six seconds, looks up, down, left and right in turn, and smiles with its eyes one second in four.
+- **Happy**: the rest of the time, with how long the miner has been running ("Happy for 2h 15m"). It blinks every six seconds, looks up, down, left and right in turn, and smiles with its eyes one second in four.
 
 ## Gestures and lights
 
@@ -32,7 +32,7 @@ A pair of eyes, and one line saying why they look that way. Buddy has no mouth: 
 
 ## Data it reads
 
-- `hashrate_hs`, `temp_asic_c`, `best_diff_session`, `blocks_found`, and the Bitcube's clock. No web source.
+- `hashrate_hs`, `uptime_s`, `temp_asic_c`, `best_diff_session`, `blocks_found`, and the Bitcube's clock. No web source.
 
 ## The demo
 

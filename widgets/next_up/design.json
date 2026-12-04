@@ -3,7 +3,7 @@
     "id": "next_up",
     "name": "Next up",
     "author": "solo-miner.fr",
-    "version": 1,
+    "version": 2,
     "tick_s": 30,
     "hosts": []
   },

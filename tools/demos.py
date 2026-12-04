@@ -32,7 +32,7 @@ def settings(**values):
 def new_solo_block(d):
     """Solo CK vient de trouver un bloc, trois minutes plus tôt."""
     blocks = json.loads(d["samples"]["ck"])
-    blocks.insert(0, {"height": 978650, "timestamp": int(time.time()) - 180, "extras": {"reward": 314120000}})
+    blocks.insert(0, {"height": 925531, "timestamp": int(time.time()) - 180, "extras": {"reward": 314120000}})
     d["samples"]["ck"] = json.dumps(blocks)
 
 def meeting(minutes_from_now, title, place=""):
@@ -130,10 +130,10 @@ DEMOS = {
         ("it starts: the lights again", meeting(-1, "Client call"), {"seconds": 35}),
     ],
     "solo_blocks": [
-        ("waiting for mempool.space", no_answer, {"seconds": 70, "device": {"block_height": 978600}}),
-        ("latest known solo block", None, {"seconds": 70, "device": {"block_height": 978600}}),
-        ("50 blocks later", None, {"seconds": 70, "device": {"block_height": 978650}}),
-        ("Solo CK finds a block", new_solo_block, {"seconds": 70, "device": {"block_height": 978651}}),
+        ("waiting for mempool.space", no_answer, {"seconds": 70, "device": {"block_height": 925480}}),
+        ("latest known solo block", None, {"seconds": 70, "device": {"block_height": 925480}}),
+        ("50 blocks later", None, {"seconds": 70, "device": {"block_height": 925530}}),
+        ("Solo CK finds a block", new_solo_block, {"seconds": 70, "device": {"block_height": 925531}}),
     ],
 }
 

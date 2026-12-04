@@ -7,8 +7,8 @@ Is this session luckier than most?
 ## What it shows
 
 - The **share of sessions of the same length that do worse** than yours, from 0 to 99%.
-- A bar with the median marked at its middle: green above it, red below.
-- Your best share this session, and the typical best share by now at your hashrate.
+- A pill under it: "Better than most" in green when the session beats the median, "Worse than most" in red below it.
+- Two cards: your best share this session, and the typical best share by now at your hashrate.
 
 ## Gestures and lights
 
