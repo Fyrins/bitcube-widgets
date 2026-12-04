@@ -7,8 +7,8 @@ The latest Bitcoin block found by a solo miner.
 ## What it shows
 
 - The **height of the latest block** found on a solo pool, and how long ago.
-- The pool: Solo CK, Public Pool or Braiins Solo.
-- The block's reward, and the blocks mined since.
+- The pool, in a pill: Solo CK, Public Pool or Braiins Solo.
+- Two cards: the block's reward, and the blocks mined since.
 
 ## Gestures and lights
 
