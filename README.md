@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/banner.png" alt="Eight round Bitcube screens: best share dial, halving countdown, luck, power cost, Buddy's face, a Pomodoro timer, the last solo block and the next meeting">
+  <img src=".github/banner.png" alt="Eight Bitcube screens with rounded corners: best share dial, halving countdown, luck, power cost, Buddy's face, a Pomodoro timer, the last solo block and the next meeting">
 </p>
 
 <h1 align="center">Bitcube widgets</h1>
