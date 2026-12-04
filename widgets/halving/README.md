@@ -6,10 +6,11 @@ How many blocks until the subsidy halves again?
 
 ## What it shows
 
-- The **blocks left** before the next halving.
-- A bar for how far the current era (210,000 blocks) has run.
-- The time left at ten minutes a block.
-- The subsidy after the halving, and the share of the 21 million already mined.
+- The **blocks left** before the next halving, in the big digits.
+- Four cards, in the style of the Bitcube's own Live stats page:
+  - the time left at ten minutes a block, with a thin bar for how far the current era (210,000 blocks) has run;
+  - the share of the 21 million already mined, with its bar;
+  - the subsidy now, and the subsidy after the halving.
 
 ## Gestures and lights
 
