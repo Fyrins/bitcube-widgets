@@ -84,7 +84,7 @@ fn chip(word: str, y: num, fill: num, ink: num) {
 on draw {
   // A dial of 270 degrees, open at the bottom, that empties as the phase runs.
   draw.arc(160, 160, 124, 8, 225, 495, theme.pill);
-  if frac > 0 { draw.arc(160, 160, 124, 8, 225, 225 + 270 * frac, theme.ink); }
+  if frac > 0 { draw.arc(160, 160, 124, 8, 225, 225 + 270 * frac, phase == 0 ? theme.up : theme.warn); }
 
   // The phase in a pill: the only colour on the page.
   if state == 2 { chip("Paused", 82, theme.pill, theme.unit); }

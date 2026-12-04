@@ -1,5 +1,5 @@
 {
-  "meta": {"id": "pomodoro", "name": "Pomodoro", "author": "solo-miner.fr", "version": 3, "tick_s": 1, "hosts": []},
+  "meta": {"id": "pomodoro", "name": "Pomodoro", "author": "solo-miner.fr", "version": 4, "tick_s": 1, "hosts": []},
   "params": [
     {"key": "focus", "label": "Focus (minutes)", "kind": "num", "default": 25, "min": 1, "max": 120},
     {"key": "rest", "label": "Break (minutes)", "kind": "num", "default": 5, "min": 1, "max": 60}
