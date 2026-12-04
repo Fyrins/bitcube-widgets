@@ -4,19 +4,23 @@
 
 <h1 align="center">Bitcube widgets</h1>
 
-<p align="center">Eight pages you can add to the round screen of the Power Mining Bitcube.</p>
+<p align="center">Eight pages you can add to the screen of the Power Mining Bitcube.</p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Fyrins/bitcube-widgets?label=license&color=green" alt="License: MIT"></a>
   <a href="https://github.com/Fyrins/bitcube-widgets/issues"><img src="https://img.shields.io/github/issues/Fyrins/bitcube-widgets?label=issues" alt="Open issues"></a>
 </p>
 
-The [Bitcube](https://powermining.io/products/bitcube) is a small Bitcoin miner with a 320 × 320 round touchscreen. Its firmware shows a carousel of pages, and owners can add their own as widgets. Each folder here is one widget: its script, its design, a demo and the `.bcw` package to upload.
+The [Bitcube](https://powermining.io/products/bitcube) is a small Bitcoin miner with a 320 × 320 touchscreen, and the [Bitcube Pro](https://powermining.io/products/bitcube-pro), due in early 2027, shows the same pages at 2.4 TH/s. The firmware shows a carousel of pages, and owners can add their own as widgets. Each folder here is one widget: its script, its design, a demo and the `.bcw` package to upload.
+
+<img src=".github/bitcube-pro.png" align="right" width="240" alt="The white Bitcube Pro from the front, its screen showing 2400 GH/s in Turbo mode">
 
 Six of the eight widgets read only what the Bitcube already knows (hashrate, shares, network difficulty, temperature). They make no request outside your network.
 
 - Requires: a Bitcube whose dashboard has Settings › Widgets
 - License: MIT
+
+<br clear="right">
 
 ## What it looks like
 
@@ -75,4 +79,4 @@ Issues and pull requests are welcome. For a change to a widget, run `check` and 
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). The Bitcube Pro photo belongs to [Power Mining](https://powermining.io) and is not covered by this licence.
