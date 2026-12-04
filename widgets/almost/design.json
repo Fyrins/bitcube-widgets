@@ -3,7 +3,7 @@
     "id": "almost",
     "name": "Almost",
     "author": "solo-miner.fr",
-    "version": 2,
+    "version": 3,
     "tick_s": 10,
     "hosts": []
   },

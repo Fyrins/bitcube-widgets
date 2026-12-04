@@ -102,6 +102,6 @@ on draw {
   // The switch between the two views, as the Bitcube's own Quiet / Turbo one.
   draw.pill(98, 228, 124, 30, theme.pill);
   draw.pill(view == 0 ? 101 : 161, 231, 58, 24, theme.thumb);
-  draw.text("Ever", 130, 248, font.Label12Semi, view == 0 ? theme.ink : theme.label_off, 0.2, align.center);
-  draw.text("Session", 190, 248, font.Label12Semi, view == 1 ? theme.ink : theme.label_off, 0.2, align.center);
+  draw.text("Ever", 130, 246, font.Label12Semi, view == 0 ? theme.ink : theme.label_off, 0.2, align.center);
+  draw.text("Session", 190, 246, font.Label12Semi, view == 1 ? theme.ink : theme.label_off, 0.2, align.center);
 }
