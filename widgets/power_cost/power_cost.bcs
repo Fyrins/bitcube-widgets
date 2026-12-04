@@ -8,9 +8,9 @@ var subtitle: str[48];
 var hero: str[16];
 var hero_after: str[16];
 var caption: str[48];
-var value1: str[32];
-var value2: str[32];
-var value3: str[32];
+var value1: str[16];        // a month and a year, numbers only: the currency goes beside them
+var value2: str[16];
+var odds: str[48];
 var off_now: bool;         // the off-peak price is running now
 
 const kTwo32 = 4294967296;
@@ -36,41 +36,45 @@ fn update() {
   let now = time.now();
   let h = time.part(now, timefield.hour) + time.part(now, timefield.minute) / 60;
   off_now = dual && known(h) && (within(h, param.off_start, param.off_end) || within(h, param.off2_start, param.off2_end));
-  caption = (dual ? (off_now ? "Off-peak now: " : "Peak now: ") : "at ")
+  caption = (dual ? (off_now ? "Off-peak now: " : "Peak now: ") : "At ")
           + fmt.num(off_now ? param.price_off : param.price, 2, 0) + " " + param.currency + " per kWh";
   if !ready {
     subtitle = "Waiting for the miner";
     hero = "--";
     value1 = "--";
     value2 = "--";
-    value3 = "--";
+    odds = "";
     return;
   }
   let kwh_day = watts * 24 / 1000;
   let day = watts / 1000 * (off_h * param.price_off + (24 - off_h) * param.price);
-  subtitle = fmt.num(watts, 1, 0) + " W, " + fmt.num(kwh_day, 2, 0) + " kWh a day";
+  subtitle = fmt.num(kwh_day, 2, 0) + " kWh a day";
   hero = money(day);
-  value1 = money(day * 30.44) + " " + param.currency;
-  value2 = money(day * 365.25) + " " + param.currency;
+  value1 = money(day * 30.44);
+  value2 = money(day * 365.25);
   // The chance of a block today: a block takes difficulty x 2^32 hashes on average.
   let hs = device.hashrate_hs;
   let difficulty = device.network_difficulty;
   if known(hs) && hs > 0 && known(difficulty) && difficulty > 0 {
-    let odds = 1 / (1 - math.pow(2.718281828459045, -kDay * hs / (difficulty * kTwo32)));
-    value3 = "1 in " + (odds >= 1000000 ? fmt.si(odds, 3) : fmt.num(odds, 0, fmtflag.grouping));
+    let n = 1 / (1 - math.pow(2.718281828459045, -kDay * hs / (difficulty * kTwo32)));
+    odds = "1 in " + (n >= 1000000 ? fmt.si(n, 3) : fmt.num(n, 0, fmtflag.grouping)) + " chance of a block today";
   } else {
-    value3 = "--";
+    odds = "";
   }
 }
 
 on init { update(); }
 on tick { update(); }
 
-// Row i of the card (its rows are counted from the top).
-fn row(i: num, label: str, value: str) {
-  let y = 196 + 26 * i;
-  draw.text(label, 56, y, font.Label13, theme.unit, 0.2, align.left);
-  draw.text(value, 264, y, font.Label13Semi, theme.ink, 0.2, align.right);
+// A grey card of the 2-column grid: its label, then the sum with the currency after it.
+fn card(x: num, y: num, label: str, value: str) {
+  draw.fill_round_rect(x, y, 122, 56, 14, theme.card);
+  draw.text(label, x + 14, y + 19, font.Label12, theme.unit, 0.2, align.left);
+  // A sum too wide for the card drops to smaller digits.
+  let wu = draw.text_width(param.currency, font.Label12, 0.2) + 4;
+  let f = draw.text_width(value, font.Grotesk30, -0.5) + wu > 96 ? font.Grotesk24 : font.Grotesk30;
+  let w = draw.text(value, x + 14, y + 44, f, theme.ink, -0.5, align.left);
+  if ready { draw.text(param.currency, x + 18 + w, y + 44, font.Label12, theme.unit, 0.2, align.left); }
 }
 
 on draw {
@@ -78,15 +82,18 @@ on draw {
   draw.text(subtitle, 160, 66, font.Label12, theme.unit, 0.2, align.center);
 
   // The hero number, with its unit in the label font after it.
-  let wh = draw.text_width(hero, font.Grotesk56, -1);
-  let wa = draw.text_width(hero_after, font.Label14Semi, 0.2) + 10;
+  let wh = draw.text_width(hero, font.Grotesk72, -2);
+  let wa = draw.text_width(hero_after, font.Label12, 0.2) + 8;
   let x = 160 - (wh + wa) / 2;
-  draw.text(hero, x, 126, font.Grotesk56, theme.ink, -1, align.left);
-  draw.text(hero_after, x + wh + 10, 126, font.Label14Semi, theme.unit, 0.2, align.left);
-  draw.text(caption, 160, 152, font.Label13, off_now ? theme.up : theme.unit, 0.2, align.center);
+  draw.text(hero, x, 134, font.Grotesk72, theme.ink, -2, align.left);
+  draw.text(hero_after, x + wh + 8, 134, font.Label12, theme.unit, 0.2, align.left);
 
-  draw.fill_round_rect(40, 172, 240, 88, 18, theme.card);
-  row(0, "A month", value1);
-  row(1, "A year", value2);
-  row(2, "Block odds today", value3);
+  // The price in a pill: green while the off-peak price runs.
+  let w = draw.text_width(caption, font.Label12Semi, 0.2) + 32;
+  draw.fill_round_rect(160 - w / 2, 148, w, 24, 12, off_now ? theme.up_bg : theme.pill);
+  draw.text(caption, 160, 164, font.Label12Semi, off_now ? theme.up : theme.unit, 0.2, align.center);
+
+  card(34, 184, "A month", value1);
+  card(164, 184, "A year", value2);
+  draw.text(odds, 160, 262, font.Label12, theme.unit, 0.2, align.center);
 }
